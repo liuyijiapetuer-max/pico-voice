@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.spatialcoach.soundarchitecture.audio.IndeterminateSuggestionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-27T02:31:54.270Z" hostname="SPACE" time="1.586">
+  <properties/>
+  <testcase name="determinateOfficialSuggestionsKeepExactFaultAndCountLines" classname="com.spatialcoach.soundarchitecture.audio.IndeterminateSuggestionTest" time="0.445"/>
+  <testcase name="retakeIndeterminateDoesNotAdviseDeterminateMissingOrImprovement" classname="com.spatialcoach.soundarchitecture.audio.IndeterminateSuggestionTest" time="0.349"/>
+  <testcase name="singleTakeIndeterminateSuggestionsAreExactAndHaveNoFaultInferences" classname="com.spatialcoach.soundarchitecture.audio.IndeterminateSuggestionTest" time="0.108"/>
+  <testcase name="firstIndeterminateDoesNotAdviseDeterminateMissingOrImprovement" classname="com.spatialcoach.soundarchitecture.audio.IndeterminateSuggestionTest" time="0.341"/>
+  <testcase name="bothIndeterminateDoesNotAdviseDeterminateMissingOrImprovement" classname="com.spatialcoach.soundarchitecture.audio.IndeterminateSuggestionTest" time="0.342"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

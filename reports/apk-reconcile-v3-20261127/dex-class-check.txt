@@ -1,0 +1,16 @@
+APK=G:\minimaxworkspace\pico-sonosphere\app\build\outputs\apk\debug\app-debug.apk
+DEX_ENTRIES=10: classes.dex, classes10.dex, classes2.dex, classes3.dex, classes4.dex, classes5.dex, classes6.dex, classes7.dex, classes8.dex, classes9.dex
+SpatialOverlay => FOUND
+OverlayCoachSection => FOUND
+EvaluationPolicy => FOUND
+CorrectionPreview => FOUND
+LiveCaptureCoordinator => FOUND
+MidiTakeFactory => FOUND
+MicrophoneTakeFactory => FOUND
+MidiDeviceSource => FOUND
+UserTakeFactory => FOUND
+PcmClip => FOUND
+AnalysisBus => FOUND
+com.spatialcoach.soundarchitecture => FOUND
+com.spatialcoach.sonosphere => NOT_FOUND
+Sonosphere => NOT_FOUND
