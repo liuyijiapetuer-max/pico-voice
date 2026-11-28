@@ -75,6 +75,7 @@ $cli='G:\minimaxworkspace\pico-spatial-2026\tools\node_modules\.bin\pico-cli.cmd
 3. 点舞台下方「专业 / 练习」或练习窗里的切换，在两种模式之间转换。练习模式会收起专业刻度，只保留更简单的提示。
 4. 默认输入是文件回放（合成音轨）。练习窗可手动开始麦克风单音或 MIDI 采集，须先确认固定练习谱；这是软件接线，模拟器或没有设备时会明确提示，不得说成已头显验证。可用控制器射线点选轨道构件，再试听参考或实际（用户导入 WAV 的「实际」为原切片）；「一键正交视图」只改变轨道摆放。
 5. 无需把手离开「乐器」去频繁操作：演示会自动播；模式开关是一次性切换。手势跟随不是已通过稳定性测试的交互。
+6. 本候选包（SourceCommit `11c3abf`）已于 2026-11-28 在 emulator-5554 完成装机与最小演示回归：专业／练习模式切换、三扇副窗、V3 叠合区与一键正交视图均实测可用，全程无致命错误，证据见 [reports/emulator-regression-20261128/](reports/emulator-regression-20261128/)。**未做头显、真机、真麦、MIDI 设备与 30 分钟稳定性**，不得写成已验收。
 
 若同一台模拟器上《曝光暗房》（`com.spatialcoach.sonosphere`）已在 Stage 中，请先强制停止该应用再启动本应用，否则启动检查可能失败。两个应用包名不同，不要互相覆盖安装。
 
@@ -84,7 +85,7 @@ $cli='G:\minimaxworkspace\pico-spatial-2026\tools\node_modules\.bin\pico-cli.cmd
 
 **当前磁盘上的** `app/build/outputs/apk/debug/app-debug.apk` 是 2026-11-27 10:32:09（Asia/Shanghai）打包的**交卷候选包**，SourceCommit `11c3abf`（含 V3.0 首期叠合增量 `d304342`、MIDI/麦克风软件接线与用户 WAV 原切片试听）：字节数 31,996,087，SHA256 为 `D534B4D21921EB4D8A6152DEE2C7D7076BAB8BCBB8DC22EF9354A16AD684C949`，aapt 实测包名 `com.spatialcoach.soundarchitecture`、标签「声之建筑」，完整对账见 [reports/apk-reconcile-v3-20261127/README.md](reports/apk-reconcile-v3-20261127/README.md)。
 
-- 这个包**只证明「包已产出、且确实含当前源码」**（dex 层已验到 `SpatialOverlay` / `LiveCaptureCoordinator` / `MidiTakeFactory` 等类，暗房包名与类名 NOT_FOUND）：**未安装、未启动、未做头显或真机验收**，不能写成「已验证」。
+- 这个包**只证明「包已产出、且确实含当前源码」**（dex 层已验到 `SpatialOverlay` / `LiveCaptureCoordinator` / `MidiTakeFactory` 等类，暗房包名与类名 NOT_FOUND）。**2026-11-28 已在模拟器 emulator-5554 装机并完成最小演示回归**（见 [reports/emulator-regression-20261128/](reports/emulator-regression-20261128/)）：三扇副窗、专业／练习模式切换、V3 叠合区与一键正交视图均实测可用，全程无致命错误。**仍未做头显、真机、真麦、MIDI 设备与 30 分钟稳定性**，不能写成「已在头显上验证」。
 - 上一代磁盘包（SourceCommit `a8ba136`，31,914,722 B，SHA256 `582A647D…B070C`）已被本轮打包替换，其独立副本 `reports/practice-review-apk-20261117-1255/app-debug-a8ba136.apk` 在覆盖前复核完好。
 - 更早的 ee1ab40 包（31,688,250 B，SHA256 `EF774371…0AE3D`）独立副本仍在 `reports/practice-review-apk-20261117-1255/app-debug-ee1ab40.apk` 与 `reports/m2-ee1ab40-emulator-20261117-0028/apk/app-debug-ee1ab40.apk`。
 - 这些 APK 副本都是 `.gitignore` 忽略项（`*.apk`），仓库里没有任何二进制。

@@ -1,0 +1,15 @@
+11-28 10:31:44.282 I/SpatialPack_SpatialContainer( 5940): [main] default container name SOUNDARCHITECTURE
+11-28 10:31:44.372 I/SpatialPack_SpatialContainer( 5940): [main] SpatialContainerManager registerStage: SOUNDARCHITECTURE
+11-28 10:31:44.395 I/SpatialPack_SpatialContainer( 5940): [main] SpatialContainerManager registerWindowContainer: SA_SpectrumWindow
+11-28 10:31:44.396 I/SpatialPack_SpatialContainer( 5940): [main] SpatialContainerManager registerWindowContainer: SA_DynamicsWindow
+11-28 10:31:44.396 I/SpatialPack_SpatialContainer( 5940): [main] SpatialContainerManager registerWindowContainer: SA_CoachWindow
+11-28 10:31:47.566 I/SpatialPack_SpatialContainer( 5940): [main] Stage-SOUNDARCHITECTURE onContainerCreate: com.spatial.app.BaseStage@38a67df
+11-28 10:31:47.705 I/SpatialPack_SpatialContainer( 5940): [main] Stage-SOUNDARCHITECTURE onContainerForeground: com.spatial.app.BaseStage@38a67df
+11-28 10:33:15.874 I/SpatialPack_SpatialContainer( 5940): [main] Stage-SOUNDARCHITECTURE onContainerFocusChanged: com.spatial.app.BaseStage@38a67df hasFocus: true
+11-28 10:33:17.230 I/SpatialPack_SpatialContainer( 5940): [main] opening windowContainer SA_SpectrumWindow with [tag:null,activityClass:class com.spatialcoach.soundarchitecture.platform.SpectrumWindowActivity]
+11-28 10:33:17.473 I/SpatialPack_SpatialContainer( 5940): [main] Stage-SOUNDARCHITECTURE onContainerFocusChanged: com.spatial.app.BaseStage@38a67df hasFocus: false
+11-28 10:33:18.148 I/SpatialPack_SpatialContainer( 5940): [main] opening windowContainer SA_DynamicsWindow with [tag:null,activityClass:class com.spatialcoach.soundarchitecture.platform.DynamicsWindowActivity]
+11-28 10:33:19.067 I/SpatialPack_SpatialContainer( 5940): [main] opening windowContainer SA_CoachWindow with [tag:null,activityClass:class com.spatialcoach.soundarchitecture.platform.CoachWindowActivity]
+11-28 10:35:42.863 I/SpatialPack_SpatialContainer( 5940): [main] Stage-SOUNDARCHITECTURE onContainerFocusChanged: com.spatial.app.BaseStage@38a67df hasFocus: true
+11-28 10:36:14.428 I/SpatialPack_SpatialContainer( 5940): [main] Stage-SOUNDARCHITECTURE onContainerFocusChanged: com.spatial.app.BaseStage@38a67df hasFocus: false
+11-28 10:36:35.541 I/SpatialPack_SpatialContainer( 5940): [main] Stage-SOUNDARCHITECTURE onContainerFocusChanged: com.spatial.app.BaseStage@38a67df hasFocus: true
