@@ -85,9 +85,10 @@ $cli='G:\minimaxworkspace\pico-spatial-2026\tools\node_modules\.bin\pico-cli.cmd
 
 **当前磁盘上的** `app/build/outputs/apk/debug/app-debug.apk` 是 2026-11-27 10:32:09（Asia/Shanghai）打包的**交卷候选包**，SourceCommit `11c3abf`（含 V3.0 首期叠合增量 `d304342`、MIDI/麦克风软件接线与用户 WAV 原切片试听）：字节数 31,996,087，SHA256 为 `D534B4D21921EB4D8A6152DEE2C7D7076BAB8BCBB8DC22EF9354A16AD684C949`，aapt 实测包名 `com.spatialcoach.soundarchitecture`、标签「声之建筑」，完整对账见 [reports/apk-reconcile-v3-20261127/README.md](reports/apk-reconcile-v3-20261127/README.md)。
 
-- 这个包**只证明「包已产出、且确实含当前源码」**（dex 层已验到 `SpatialOverlay` / `LiveCaptureCoordinator` / `MidiTakeFactory` 等类，暗房包名与类名 NOT_FOUND）。**2026-11-28 已在模拟器 emulator-5554 装机并完成最小演示回归**（见 [reports/emulator-regression-20261128/](reports/emulator-regression-20261128/)）：三扇副窗、专业／练习模式切换、V3 叠合区与一键正交视图均实测可用，全程无致命错误。**仍未做头显、真机、真麦、MIDI 设备与 30 分钟稳定性**，不能写成「已在头显上验证」。
+- 这个包**只证明「包已产出、且确实含当前源码」**（dex 层已验到 `SpatialOverlay` / `LiveCaptureCoordinator` / `MidiTakeFactory` 等类，暗房包名与类名 NOT_FOUND）。**2026-11-28 已在模拟器 emulator-5554 装机并完成最小演示回归**（见 [reports/emulator-regression-20261128/](reports/emulator-regression-20261128/)）：三扇副窗、专业／练习模式切换、V3 叠合区与一键正交视图均实测可用，全程无致命错误。**仍未做头显、真机、真麦与 MIDI 设备**；30 分钟稳定性已跑（见下条），但那是**模拟器文件回放**，不能写成「已在头显上验证」。
+- **30 分钟稳定性（2026-11-29）绑定的就是这个候选包**：SourceCommit `11c3abf`、被测 APK 31,996,087 B / SHA256 `D534B4D2…684C949`、设备 emulator-5554（**模拟器，不是头显**）、输入为文件回放；崩溃 0、ANR 0、119 次采样进程全程存活、PSS 稳态平坦 ⇒ 脚本判据**通过**。报告见 [stability/report-20261129-103047.md](stability/report-20261129-103047.md) 与 [reports/stability-30min-20261129/](reports/stability-30min-20261129/)。**这不是头显验收，也不继承 `8ba442c` 之外的任何旧结论。**
 - 上一代磁盘包（SourceCommit `a8ba136`，31,914,722 B，SHA256 `582A647D…B070C`）已被本轮打包替换，其独立副本 `reports/practice-review-apk-20261117-1255/app-debug-a8ba136.apk` 在覆盖前复核完好。
 - 更早的 ee1ab40 包（31,688,250 B，SHA256 `EF774371…0AE3D`）独立副本仍在 `reports/practice-review-apk-20261117-1255/app-debug-ee1ab40.apk` 与 `reports/m2-ee1ab40-emulator-20261117-0028/apk/app-debug-ee1ab40.apk`。
 - 这些 APK 副本都是 `.gitignore` 忽略项（`*.apk`），仓库里没有任何二进制。
 
-V3.0 首期叠合增量之后，又补了 MIDI/麦克风软件接线与用户 WAV 原切片试听（见 `reports/v3-input-listen-20261127/`）。**已打出含 V3 叠合与接线代码的交卷候选包（见上），但未安装、未跑新的 30 分钟稳定性，未做用户对照或真机录屏/头显验收**，不能继承上述历史通过结论，也不能声称已完成 W4。要把「能演示的软件接线」和「已在设备上验证」分开写。
+V3.0 首期叠合增量之后，又补了 MIDI/麦克风软件接线与用户 WAV 原切片试听（见 `reports/v3-input-listen-20261127/`）。**交卷候选包（见上）已在模拟器装机并跑满 30 分钟稳定性（见上），但未做用户对照或真机录屏/头显验收**，不能继承上述历史通过结论，也不能声称已完成 W4。要把「能演示的软件接线」和「已在设备上验证」分开写。

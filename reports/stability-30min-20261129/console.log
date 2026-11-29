@@ -1,0 +1,136 @@
+[stability] 目标设备：emulator-5554
+[stability] 安装 G:\minimaxworkspace\pico-sonosphere\app\build\outputs\apk\debug\app-debug.apk
+[stability] 被测 APK：31996087 字节  SHA256=D534B4D21921EB4D8A6152DEE2C7D7076BAB8BCBB8DC22EF9354A16AD684C949
+[stability] 打包用的代码 commit：11c3abf
+[stability] 启动应用日志流式抓取
+[stability] 启动应用（先停掉可能占着 Stage 的《曝光暗房》，切勿覆盖那个包）
+[stability] pid=9339
+[stability] 开始计时 30 分钟，每 15 秒采样一次
+[stability]    15s  pss= 201919 KB  alive=True
+[stability]    30s  pss= 200450 KB  alive=True
+[stability]    45s  pss= 200953 KB  alive=True
+[stability]    61s  pss= 201366 KB  alive=True
+[stability]    76s  pss= 201758 KB  alive=True
+[stability]    91s  pss= 226428 KB  alive=True
+[stability]   106s  pss= 232606 KB  alive=True
+[stability]   121s  pss= 232358 KB  alive=True
+[stability]   136s  pss= 233002 KB  alive=True
+[stability]   152s  pss= 232675 KB  alive=True
+[stability]   167s  pss= 233851 KB  alive=True
+[stability]   182s  pss= 233123 KB  alive=True
+[stability]   197s  pss= 233539 KB  alive=True
+[stability]   212s  pss= 233359 KB  alive=True
+[stability]   227s  pss= 233911 KB  alive=True
+[stability]   243s  pss= 233603 KB  alive=True
+[stability]   258s  pss= 233655 KB  alive=True
+[stability]   273s  pss= 233459 KB  alive=True
+[stability]   288s  pss= 233819 KB  alive=True
+[stability]   303s  pss= 234167 KB  alive=True
+[stability]   318s  pss= 234179 KB  alive=True
+[stability]   334s  pss= 233703 KB  alive=True
+[stability]   349s  pss= 234059 KB  alive=True
+[stability]   364s  pss= 234242 KB  alive=True
+[stability]   379s  pss= 234043 KB  alive=True
+[stability]   394s  pss= 234275 KB  alive=True
+[stability]   409s  pss= 234467 KB  alive=True
+[stability]   424s  pss= 234407 KB  alive=True
+[stability]   440s  pss= 234547 KB  alive=True
+[stability]   455s  pss= 234507 KB  alive=True
+[stability]   470s  pss= 234935 KB  alive=True
+[stability]   485s  pss= 235247 KB  alive=True
+[stability]   501s  pss= 234403 KB  alive=True
+[stability]   516s  pss= 235219 KB  alive=True
+[stability]   531s  pss= 234619 KB  alive=True
+[stability]   546s  pss= 234855 KB  alive=True
+[stability]   561s  pss= 234465 KB  alive=True
+[stability]   576s  pss= 234523 KB  alive=True
+[stability]   591s  pss= 234687 KB  alive=True
+[stability]   607s  pss= 234671 KB  alive=True
+[stability]   622s  pss= 234343 KB  alive=True
+[stability]   637s  pss= 234551 KB  alive=True
+[stability]   652s  pss= 234971 KB  alive=True
+[stability]   667s  pss= 235271 KB  alive=True
+[stability]   682s  pss= 235223 KB  alive=True
+[stability]   698s  pss= 234794 KB  alive=True
+[stability]   713s  pss= 235234 KB  alive=True
+[stability]   728s  pss= 234778 KB  alive=True
+[stability]   743s  pss= 234822 KB  alive=True
+[stability]   758s  pss= 235178 KB  alive=True
+[stability]   773s  pss= 235202 KB  alive=True
+[stability]   789s  pss= 234542 KB  alive=True
+[stability]   804s  pss= 235274 KB  alive=True
+[stability]   819s  pss= 235214 KB  alive=True
+[stability]   834s  pss= 234846 KB  alive=True
+[stability]   849s  pss= 235038 KB  alive=True
+[stability]   864s  pss= 234914 KB  alive=True
+[stability]   879s  pss= 235251 KB  alive=True
+[stability]   895s  pss= 234911 KB  alive=True
+[stability]   910s  pss= 235347 KB  alive=True
+[stability]   925s  pss= 234843 KB  alive=True
+[stability]   940s  pss= 234807 KB  alive=True
+[stability]   955s  pss= 234339 KB  alive=True
+[stability]   970s  pss= 235307 KB  alive=True
+[stability]   985s  pss= 234631 KB  alive=True
+[stability]  1001s  pss= 235051 KB  alive=True
+[stability]  1016s  pss= 235159 KB  alive=True
+[stability]  1031s  pss= 235287 KB  alive=True
+[stability]  1046s  pss= 235131 KB  alive=True
+[stability]  1061s  pss= 235171 KB  alive=True
+[stability]  1076s  pss= 234823 KB  alive=True
+[stability]  1092s  pss= 235383 KB  alive=True
+[stability]  1107s  pss= 235227 KB  alive=True
+[stability]  1122s  pss= 235387 KB  alive=True
+[stability]  1137s  pss= 234935 KB  alive=True
+[stability]  1152s  pss= 235167 KB  alive=True
+[stability]  1167s  pss= 235405 KB  alive=True
+[stability]  1182s  pss= 235319 KB  alive=True
+[stability]  1198s  pss= 235327 KB  alive=True
+[stability]  1213s  pss= 235331 KB  alive=True
+[stability]  1228s  pss= 235503 KB  alive=True
+[stability]  1243s  pss= 235267 KB  alive=True
+[stability]  1258s  pss= 234735 KB  alive=True
+[stability]  1273s  pss= 235031 KB  alive=True
+[stability]  1289s  pss= 234975 KB  alive=True
+[stability]  1304s  pss= 235207 KB  alive=True
+[stability]  1319s  pss= 234915 KB  alive=True
+[stability]  1334s  pss= 235095 KB  alive=True
+[stability]  1349s  pss= 235431 KB  alive=True
+[stability]  1364s  pss= 235003 KB  alive=True
+[stability]  1379s  pss= 235599 KB  alive=True
+[stability]  1395s  pss= 234955 KB  alive=True
+[stability]  1410s  pss= 235347 KB  alive=True
+[stability]  1425s  pss= 235139 KB  alive=True
+[stability]  1440s  pss= 235667 KB  alive=True
+[stability]  1455s  pss= 235083 KB  alive=True
+[stability]  1470s  pss= 235195 KB  alive=True
+[stability]  1486s  pss= 235299 KB  alive=True
+[stability]  1501s  pss= 235375 KB  alive=True
+[stability]  1516s  pss= 235707 KB  alive=True
+[stability]  1531s  pss= 235631 KB  alive=True
+[stability]  1546s  pss= 234251 KB  alive=True
+[stability]  1561s  pss= 235639 KB  alive=True
+[stability]  1577s  pss= 235287 KB  alive=True
+[stability]  1592s  pss= 235567 KB  alive=True
+[stability]  1607s  pss= 234975 KB  alive=True
+[stability]  1622s  pss= 235475 KB  alive=True
+[stability]  1637s  pss= 235487 KB  alive=True
+[stability]  1652s  pss= 234771 KB  alive=True
+[stability]  1667s  pss= 235159 KB  alive=True
+[stability]  1683s  pss= 234667 KB  alive=True
+[stability]  1698s  pss= 236167 KB  alive=True
+[stability]  1713s  pss= 234603 KB  alive=True
+[stability]  1729s  pss= 235047 KB  alive=True
+[stability]  1744s  pss= 235591 KB  alive=True
+[stability]  1759s  pss= 235919 KB  alive=True
+[stability]  1774s  pss= 235587 KB  alive=True
+[stability]  1789s  pss= 235767 KB  alive=True
+[stability]  1804s  pss= 235307 KB  alive=True
+[stability] 停止应用日志抓取
+[stability] 抓取日志
+
+[stability] ===== 结果 =====
+[stability] 报告：G:\minimaxworkspace\pico-sonosphere\tools\..\stability\report-20261129-103047.md
+[stability] 采样：G:\minimaxworkspace\pico-sonosphere\tools\..\stability\samples-20261129-103047.csv
+[stability] 日志：G:\minimaxworkspace\pico-sonosphere\tools\..\stability\logcat-20261129-103047.txt
+[stability] 崩溃=0 ANR=0 全程存活=True PSS 200450..236167 KB 增长=33388 KB
+[stability] 结论：通过
