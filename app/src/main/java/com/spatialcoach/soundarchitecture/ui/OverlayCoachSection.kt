@@ -22,6 +22,7 @@ import com.spatialcoach.soundarchitecture.audio.MidiDeviceSource
 import com.spatialcoach.soundarchitecture.audio.OverlayAuditionSide
 import com.spatialcoach.soundarchitecture.audio.PracticeFragments
 import com.spatialcoach.soundarchitecture.audio.SpatialOverlay
+import com.spatialcoach.soundarchitecture.audio.StatusTone
 
 /** 练习窗里的叠合/试听/正交控制。数值只在选中构件后展开，不另开悬浮面板。 */
 @Composable
@@ -53,7 +54,13 @@ fun OverlayCoachSection() {
     Spacer(Modifier.height(8.dp))
     Text("当前视图  ${SpatialOverlay.viewLabel(scene.view)}", color = WindowTheme.AmberDim, fontSize = 13.sp)
     Spacer(Modifier.height(4.dp))
-    Text(AnalysisBus.overlayStatus, color = WindowTheme.Good, fontSize = 13.sp)
+    Text(
+        AnalysisBus.overlayStatus,
+        color = WindowTheme.colorOf(
+            StatusTone.classify(AnalysisBus.overlayStatus, live = AnalysisBus.liveCapture.state),
+        ),
+        fontSize = 13.sp,
+    )
     val selected = scene.selected
     if (selected != null) {
         Spacer(Modifier.height(6.dp))
@@ -83,7 +90,13 @@ fun OverlayCoachSection() {
     Spacer(Modifier.height(4.dp))
     Text(EvaluationPolicy.LIVE_CAPTURE_NOT_USER_SLOT, color = WindowTheme.Ink, fontSize = 12.sp)
     Spacer(Modifier.height(4.dp))
-    Text(AnalysisBus.liveStatus, color = WindowTheme.Good, fontSize = 13.sp)
+    Text(
+        AnalysisBus.liveStatus,
+        color = WindowTheme.colorOf(
+            StatusTone.classify(AnalysisBus.liveStatus, live = AnalysisBus.liveCapture.state),
+        ),
+        fontSize = 13.sp,
+    )
     OverlayAction("开始麦克风单音采集") {
         val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED

@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pico.spatial.ui.design.Text
 import com.spatialcoach.soundarchitecture.audio.AnalysisBus
+import com.spatialcoach.soundarchitecture.audio.StatusTone
 import com.spatialcoach.soundarchitecture.audio.CorrectionListenSide
 import com.spatialcoach.soundarchitecture.audio.CorrectionModeGate
 import com.spatialcoach.soundarchitecture.audio.CorrectionOperatorKind
@@ -155,7 +156,13 @@ fun CoachWindowContent() {
         Spacer(Modifier.height(6.dp))
         Text("${ReviewText.LIMITS} ${ReviewText.REPEAT_LIMIT} 开头静音不会自动裁掉，也不会平移到与参考对齐。只接受 PCM16 单声道 44.1 kHz WAV。", color = WindowTheme.Ink, fontSize = 12.sp)
         Spacer(Modifier.height(10.dp))
-        Text(AnalysisBus.practiceStatus, color = WindowTheme.Good, fontSize = 14.sp)
+        Text(
+            AnalysisBus.practiceStatus,
+            color = WindowTheme.colorOf(
+                StatusTone.classify(AnalysisBus.practiceStatus, live = AnalysisBus.liveCapture.state),
+            ),
+            fontSize = 14.sp,
+        )
         Spacer(Modifier.height(12.dp))
         ReviewAction(
             if (referenceConfirmed)
@@ -221,7 +228,13 @@ fun CoachWindowContent() {
             Text("用户第一遍与重奏比较", color = WindowTheme.Amber, fontSize = 16.sp)
             Spacer(Modifier.height(6.dp))
             if (!comparison.comparable) {
-                Text(comparison.rejectedReason ?: "不能比较", color = WindowTheme.Good, fontSize = 14.sp)
+                Text(
+                    comparison.rejectedReason ?: "不能比较",
+                    color = WindowTheme.colorOf(
+                        StatusTone.classifyRejectedReason(comparison.rejectedReason ?: "不能比较"),
+                    ),
+                    fontSize = 14.sp,
+                )
             } else {
                 val a = comparison.takeA
                 val b = comparison.takeB

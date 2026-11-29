@@ -1,6 +1,7 @@
 package com.spatialcoach.soundarchitecture.ui
 
 import androidx.compose.ui.graphics.Color
+import com.spatialcoach.soundarchitecture.audio.StatusTone
 
 object WindowTheme {
     val Background = Color(0xFF0B0E14)
@@ -15,4 +16,11 @@ object WindowTheme {
     val CyanGlass = Color(0xFF7BA8B5)
     val Champagne = Color(0xFFD4B483)
     val Wireframe = Color(0xFFE8EEF4)
+
+    fun colorOf(tone: StatusTone): Color = when (tone) {
+        StatusTone.ALERT -> Alert
+        StatusTone.WARN -> Warn
+        StatusTone.NEUTRAL -> Ink
+        StatusTone.OK -> Good
+    }
 }
