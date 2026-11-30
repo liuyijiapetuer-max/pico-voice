@@ -368,20 +368,30 @@ object SpatialOverlay {
                 )
             }
         }
-        if (scene.source == InputSource.USER_WAV_FILE && renditionId == null) {
+        if (scene.source == InputSource.USER_WAV_FILE) {
+            val reason = if (original == null) {
+                "用户导入未保留原音频切片，无法试听实际演奏，仅可试听参考。"
+            } else {
+                "用户导入原音频切片窗口无效或越界，无法试听实际演奏。未改用合成音色冒充实际录音。"
+            }
             return OverlayAuditionPlan(
                 available = false,
                 side = OverlayAuditionSide.PERFORMANCE,
-                reason = "用户导入未保留原音频切片，无法试听实际演奏，仅可试听参考。",
+                reason = reason,
                 prerecorded = true,
                 banner = EvaluationPolicy.PRERECORDED_BANNER,
             )
         }
         if (scene.source == InputSource.MICROPHONE_MONO) {
+            val reason = if (original == null) {
+                "这次麦克风采集没有保留原音频切片，无法试听实际演奏，仅可试听参考。未改用合成音色冒充实际录音。"
+            } else {
+                "这次麦克风采集的原音频切片窗口无效或越界，无法试听实际演奏。未改用合成音色冒充实际录音。"
+            }
             return OverlayAuditionPlan(
                 available = false,
                 side = OverlayAuditionSide.PERFORMANCE,
-                reason = "这次麦克风采集没有保留原音频切片，无法试听实际演奏，仅可试听参考。未改用合成音色冒充实际录音。",
+                reason = reason,
                 prerecorded = false,
                 banner = banner,
             )

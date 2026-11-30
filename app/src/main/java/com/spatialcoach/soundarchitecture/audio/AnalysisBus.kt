@@ -102,6 +102,9 @@ object AnalysisBus {
     var liveAlignment by mutableStateOf<TakeAlignment?>(null)
         private set
 
+    /** 叠合优先对准的那一遍。实时采集成功后必须盖过先前导入，才能试听原切片。 */
+    private var overlayFocus: OverlayContentKind = OverlayContentKind.DEMO
+
     var previousLiveAlignment by mutableStateOf<TakeAlignment?>(null)
         private set
 
@@ -182,6 +185,7 @@ object AnalysisBus {
     fun requestDemoPlay(rendition: PracticeFragments.Rendition) {
         invalidateInFlightImports("正在播放${rendition.label}。在途导入已失效，已成功的用户文件未改写成示范。")
         requestSeq += 1
+        overlayFocus = OverlayContentKind.DEMO
         practiceStatus = "正在播放${rendition.label}。这是内置合成示范，不会记为用户第一遍或重奏。${EvaluationPolicy.PRERECORDED_BANNER}。"
         demoPausedForPractice = true
         practiceRequest = PracticeSessionRequest(
@@ -194,6 +198,7 @@ object AnalysisBus {
     fun requestResumeDemo() {
         invalidateInFlightImports("已恢复舞台演示回放。在途导入已失效，已成功的用户文件未被改写。")
         requestSeq += 1
+        overlayFocus = OverlayContentKind.DEMO
         demoPausedForPractice = false
         practiceStatus = "已恢复舞台演示回放（合成音轨，非真麦）。在途导入已失效。"
         practiceRequest = PracticeSessionRequest(
@@ -223,6 +228,7 @@ object AnalysisBus {
             previousDemoAlignment = null
         }
         lastDemoAlignment = aligned
+        overlayFocus = OverlayContentKind.DEMO
         practiceStatus =
             "已播放${rendition.label}（${InputSource.FILE_SYNTHETIC.label}）。未写入用户第一遍或重奏。稳定音 ${events.count { it.stable }} 个。${EvaluationPolicy.PRERECORDED_BANNER}。"
         playing = false
@@ -253,6 +259,9 @@ object AnalysisBus {
 
     fun publishUserImport(token: ImportToken, result: UserTakeLoadResult): ImportPublishResult {
         val outcome = userImports.publish(token, result)
+        if (outcome == ImportPublishResult.ACCEPTED && userImports.state.lastAlignment != null) {
+            overlayFocus = OverlayContentKind.USER_IMPORT
+        }
         syncImportState()
         return outcome
     }
@@ -409,6 +418,7 @@ object AnalysisBus {
         if (accepted && result is LiveCaptureResult.Ok) {
             previousLiveAlignment = liveAlignment
             liveAlignment = TakeComparator.alignWithProcessedReference(result.take)
+            overlayFocus = OverlayContentKind.LIVE_CAPTURE
         }
         syncLiveState()
         overlayStatus = liveCapture.state.status
@@ -441,34 +451,23 @@ object AnalysisBus {
                 TakeComparator.alignWithProcessedReference(takeFirst!!)
             else -> null
         }
-        overlayScene = if (userCurrent != null) {
-            SpatialOverlay.layout(
-                reference = PracticeFragments.REFERENCE_V1,
-                current = userCurrent,
-                previous = userPrevious,
-                source = userCurrent.take.source,
-                view = overlayView,
-                selectedId = overlayScene.selectedId,
-            )
-        } else if (liveAlignment != null) {
-            SpatialOverlay.layout(
-                reference = PracticeFragments.REFERENCE_V1,
-                current = liveAlignment,
-                previous = previousLiveAlignment,
-                source = liveAlignment!!.take.source,
-                view = overlayView,
-                selectedId = overlayScene.selectedId,
-            )
-        } else {
-            SpatialOverlay.layout(
-                reference = PracticeFragments.REFERENCE_V1,
-                current = lastDemoAlignment,
-                previous = previousDemoAlignment,
-                source = lastDemoAlignment?.take?.source ?: InputSource.FILE_SYNTHETIC,
-                view = overlayView,
-                selectedId = overlayScene.selectedId,
-            )
-        }
+        val choice = OverlayContent.choose(
+            preferred = overlayFocus,
+            userCurrent = userCurrent,
+            userPrevious = userPrevious,
+            liveCurrent = liveAlignment,
+            livePrevious = previousLiveAlignment,
+            demoCurrent = lastDemoAlignment,
+            demoPrevious = previousDemoAlignment,
+        )
+        overlayScene = SpatialOverlay.layout(
+            reference = PracticeFragments.REFERENCE_V1,
+            current = choice.current,
+            previous = choice.previous,
+            source = choice.source,
+            view = overlayView,
+            selectedId = overlayScene.selectedId,
+        )
         if (overlayScene.selectedId != null) {
             val readout = SpatialOverlay.selectionReadout(overlayScene)
             if (readout != null) overlayStatus = readout
