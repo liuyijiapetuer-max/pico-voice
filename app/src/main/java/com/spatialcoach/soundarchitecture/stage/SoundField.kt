@@ -12,6 +12,9 @@ import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.EulerAngles
 import com.pico.spatial.core.math.Vector3
 import com.spatialcoach.soundarchitecture.audio.AnalysisFrame
+import com.spatialcoach.soundarchitecture.audio.CorrectionResidualOverlay
+import com.spatialcoach.soundarchitecture.audio.CorrectionResidualScene
+import com.spatialcoach.soundarchitecture.audio.CorrectionSession
 import com.spatialcoach.soundarchitecture.audio.InteractionProbe
 import com.spatialcoach.soundarchitecture.audio.StageMapping
 import com.spatialcoach.soundarchitecture.audio.Tuning
@@ -40,6 +43,7 @@ class SoundField {
     private val floor: ModelEntity
     private val probeMarker: ModelEntity
     private val rulerHit: ModelEntity
+    private val correctionMarks: List<ModelEntity>
 
     init {
         val wedgeModel = SoundMeshes.unitWedge(WEDGE_SPAN)
@@ -166,6 +170,31 @@ class SoundField {
             root.addChild(this)
         }
 
+        val corrMatBefore = UnlitMaterial.create(BlendingMode.TRANSPARENT).apply {
+            setBaseColorTexture(SolidTextures.color(0x99D4B483.toInt()))
+            setCullingMode(MaterialCullingMode.NONE)
+            setOpacity(0.75f)
+        }
+        val corrMatAfter = UnlitMaterial.create(BlendingMode.TRANSPARENT).apply {
+            setBaseColorTexture(SolidTextures.color(0x997BA8B5.toInt()))
+            setCullingMode(MaterialCullingMode.NONE)
+            setOpacity(0.8f)
+        }
+        val corrBox = SoundMeshes.unitBox()
+        val corrRes = MeshResource.createWithMeshModel(
+            model = corrBox,
+            bounds = SoundMeshes.boundsOf(corrBox.positions),
+            name = "SaCorrectionResidual",
+        )
+        correctionMarks = (0 until CORRECTION_MARK_POOL).map { index ->
+            val mat = if (index % 2 == 0) corrMatBefore else corrMatAfter
+            ModelEntity(corrRes, mat).apply {
+                setName("SaCorrectionHidden_$index")
+                components[TransformComponent::class.java]?.setScaleVector(Vector3(0.001f, 0.001f, 0.001f))
+                root.addChild(this)
+            }
+        }
+
         enableInteraction()
     }
 
@@ -176,6 +205,30 @@ class SoundField {
         updateWedges(frame, mode, grow)
         updatePitch(frame, probe, following)
         updateProbeMarker(probe, following)
+    }
+
+    fun applyCorrection(mode: ViewMode, session: CorrectionSession?) {
+        val scene = CorrectionResidualOverlay.layout(mode, session)
+        applyCorrectionScene(scene)
+    }
+
+    fun applyCorrectionScene(scene: CorrectionResidualScene) {
+        for (entity in correctionMarks) {
+            entity.components[TransformComponent::class.java]?.setScaleVector(Vector3(0.001f, 0.001f, 0.001f))
+            if (entity.getName()?.startsWith("SaCorrection") == true) {
+                entity.setName("SaCorrectionHidden")
+            }
+        }
+        if (!scene.visible || scene.claimFixed) return
+        scene.marks.forEachIndexed { index, mark ->
+            if (index >= correctionMarks.size) return@forEachIndexed
+            val entity = correctionMarks[index]
+            entity.setName(mark.id)
+            entity.components[TransformComponent::class.java]?.apply {
+                setPosition(Vector3(mark.x, mark.y, mark.z))
+                setScaleVector(Vector3(mark.sx, mark.sy, mark.sz))
+            }
+        }
     }
 
     private fun updateWedges(frame: AnalysisFrame, mode: ViewMode, grow: Float) {
@@ -269,5 +322,6 @@ class SoundField {
         const val FLOOR_Y = StageMapping.FLOOR_Y
         const val RULER_Z = StageMapping.RULER_Z
         const val RULER_HEIGHT = 1.9f
+        private const val CORRECTION_MARK_POOL = 4
     }
 }

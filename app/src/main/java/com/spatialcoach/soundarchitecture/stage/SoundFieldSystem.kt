@@ -10,6 +10,7 @@ class SoundFieldSystem : System() {
         val runtime = SoundFieldRuntime.current ?: return
         runtime.field.apply(AnalysisBus.frame, AnalysisBus.mode, AnalysisBus.probe, AnalysisBus.followingHand)
         runtime.field.applyOverlay(AnalysisBus.overlayScene)
+        runtime.field.applyCorrection(AnalysisBus.mode, AnalysisBus.correctionSession)
     }
 }
 
