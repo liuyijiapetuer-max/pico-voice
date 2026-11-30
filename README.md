@@ -87,6 +87,8 @@ $cli='G:\minimaxworkspace\pico-spatial-2026\tools\node_modules\.bin\pico-cli.cmd
 
 - 这个包**只证明「包已产出、且确实含当前源码」**（dex 层已验到 `SpatialOverlay` / `LiveCaptureCoordinator` / `MidiTakeFactory` 等类，暗房包名与类名 NOT_FOUND）。**2026-11-28 已在模拟器 emulator-5554 装机并完成最小演示回归**（见 [reports/emulator-regression-20261128/](reports/emulator-regression-20261128/)）：三扇副窗、专业／练习模式切换、V3 叠合区与一键正交视图均实测可用，全程无致命错误。**仍未做头显、真机、真麦与 MIDI 设备**；30 分钟稳定性已跑（见下条），但那是**模拟器文件回放**，不能写成「已在头显上验证」。
 - **30 分钟稳定性（2026-11-29）绑定的就是这个候选包**：SourceCommit `11c3abf`、被测 APK 31,996,087 B / SHA256 `D534B4D2…684C949`、设备 emulator-5554（**模拟器，不是头显**）、输入为文件回放；崩溃 0、ANR 0、119 次采样进程全程存活、PSS 稳态平坦 ⇒ 脚本判据**通过**。报告见 [stability/report-20261129-103047.md](stability/report-20261129-103047.md) 与 [reports/stability-30min-20261129/](reports/stability-30min-20261129/)。**这不是头显验收，也不继承 `8ba442c` 之外的任何旧结论。**
+- **待处置**：该候选包对应 SourceCommit `11c3abf`，而 `main` 的 HEAD 已到 `f3d6fc3`（状态文案按严重度上色，+304 行含 `StatusTone` 与其单测，**未进包**）⇒ 交卷前须重打并重跑 30 分钟稳定性，或明确写明这一差距；处置方案见交卷清单。
+- **交卷清单**见 [reports/submission-checklist-20261130/](reports/submission-checklist-20261130/)：交卷包身份、已验证／未验证边界、90 秒演示脚本、交卷前必做清单。
 - 上一代磁盘包（SourceCommit `a8ba136`，31,914,722 B，SHA256 `582A647D…B070C`）已被本轮打包替换，其独立副本 `reports/practice-review-apk-20261117-1255/app-debug-a8ba136.apk` 在覆盖前复核完好。
 - 更早的 ee1ab40 包（31,688,250 B，SHA256 `EF774371…0AE3D`）独立副本仍在 `reports/practice-review-apk-20261117-1255/app-debug-ee1ab40.apk` 与 `reports/m2-ee1ab40-emulator-20261117-0028/apk/app-debug-ee1ab40.apk`。
 - 这些 APK 副本都是 `.gitignore` 忽略项（`*.apk`），仓库里没有任何二进制。
