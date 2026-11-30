@@ -104,6 +104,14 @@ class StatusToneTest {
             StatusTone.ALERT,
             StatusTone.classify("MIDI 事件没有声学录音，不能用合成音色冒充实际演奏。可试听参考音符。"),
         )
+        assertEquals(
+            StatusTone.ALERT,
+            StatusTone.classify("用户导入原音频切片窗口无效或越界，无法试听实际演奏。未改用合成音色冒充实际录音。"),
+        )
+        assertEquals(
+            StatusTone.ALERT,
+            StatusTone.classify("这次麦克风采集的原音频切片窗口无效或越界，无法试听实际演奏。未改用合成音色冒充实际录音。"),
+        )
     }
 
     @Test
@@ -130,4 +138,66 @@ class StatusToneTest {
         assertEquals(StatusTone.WARN, StatusTone.classify(EvaluationPolicy.CAPTURE_CANCELLED))
         assertEquals(StatusTone.WARN, StatusTone.classify("试听被打断。" + EvaluationPolicy.PRERECORDED_BANNER))
     }
+
+    @Test
+    fun correctionStatusMessagesAreNotOk() {
+        assertEquals(StatusTone.NEUTRAL, StatusTone.classify("尚未加载实验室夹具"))
+        assertEquals(StatusTone.WARN, StatusTone.classify("试听被打断。"))
+        assertEquals(StatusTone.WARN, StatusTone.classify(StatusTone.CORRECTION_LOAD_FIXTURE_FIRST))
+        assertEquals(StatusTone.WARN, StatusTone.classify(StatusTone.CORRECTION_INVALID_SEGMENT))
+        assertEquals(StatusTone.WARN, StatusTone.classify(StatusTone.CORRECTION_NO_WET_AUDITION))
+        assertNotEquals(StatusTone.OK, StatusTone.classify(StatusTone.CORRECTION_LOAD_FIXTURE_FIRST))
+        assertNotEquals(StatusTone.OK, StatusTone.classify(StatusTone.CORRECTION_INVALID_SEGMENT))
+        assertNotEquals(StatusTone.OK, StatusTone.classify(StatusTone.CORRECTION_NO_WET_AUDITION))
+        val loaded = "已加载实验室夹具 lab-correction-hum-v1，默认句段为整段，操作是指定频段衰减（40–80 Hz，12 dB）。" + CorrectionText.SOURCE_NOTE
+        assertNotEquals(StatusTone.OK, StatusTone.classify(loaded), "fixture load is not professional correction done")
+    }
+
+    @Test
+    fun practiceCueColorsByPitchLabelNotSentenceFailureSubstring() {
+        val stable = PracticeCue(
+            pitchLabel = "音准稳定（A4）",
+            rhythmLabel = "起音间隔比较稳",
+            loudnessLabel = "力度适中",
+            sentence = StatusTone.CUE_STABLE_KEEP_SENTENCE,
+        )
+        assertEquals(StatusTone.OK, StatusTone.classifyCue(stable))
+
+        val sharp = PracticeCue(
+            pitchLabel = "偏高约 25 音分",
+            rhythmLabel = "起音间隔比较稳",
+            loudnessLabel = "力度适中",
+            sentence = "对着 A4，再低一点。",
+        )
+        assertEquals(StatusTone.WARN, StatusTone.classifyCue(sharp))
+        assertNotEquals(StatusTone.OK, StatusTone.classifyCue(sharp))
+
+        val flat = PracticeCue(
+            pitchLabel = "偏低约 18 音分",
+            rhythmLabel = "起音间隔比较稳",
+            loudnessLabel = "力度适中",
+            sentence = "对着 A4，再抬高一点。",
+        )
+        assertEquals(StatusTone.WARN, StatusTone.classifyCue(flat))
+        assertNotEquals(StatusTone.OK, StatusTone.classifyCue(flat))
+
+        val missing = PracticeCue(
+            pitchLabel = StatusTone.CUE_NO_STABLE_PITCH,
+            rhythmLabel = "还没有稳定的起音间隔",
+            loudnessLabel = "几乎没有声音",
+            sentence = "现在很安静，弹出一个单音看看音准。",
+        )
+        assertEquals(StatusTone.WARN, StatusTone.classifyCue(missing))
+        assertNotEquals(StatusTone.OK, StatusTone.classifyCue(missing))
+
+        val mentionsFailureButNotFailureStatus = PracticeCue(
+            pitchLabel = "音准稳定（A4）",
+            rhythmLabel = "起音间隔比较稳",
+            loudnessLabel = "力度适中",
+            sentence = "音准已经稳住了，力度再大一点。",
+        )
+        assertNotEquals(StatusTone.OK, StatusTone.classifyCue(mentionsFailureButNotFailureStatus))
+        assertEquals(StatusTone.NEUTRAL, StatusTone.classifyCue(mentionsFailureButNotFailureStatus))
+    }
+
 }

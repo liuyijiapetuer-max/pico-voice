@@ -108,7 +108,11 @@ fun CoachWindowContent() {
         Spacer(Modifier.height(8.dp))
         Text("强弱  ${cue.loudnessLabel}", color = WindowTheme.AmberDim, fontSize = 16.sp)
         Spacer(Modifier.height(16.dp))
-        Text(cue.sentence, color = WindowTheme.Good, fontSize = 18.sp)
+        Text(
+            cue.sentence,
+            color = WindowTheme.colorOf(StatusTone.classifyCue(cue)),
+            fontSize = 18.sp,
+        )
         val cents = frame.cents
         val pitchHz = frame.pitchHz
         if (!practice && cents != null && pitchHz != null) {
@@ -310,7 +314,11 @@ private fun ProfessionalCorrectionPanel() {
     Spacer(Modifier.height(4.dp))
     Text(CorrectionText.ACCEPTANCE, color = WindowTheme.Ink, fontSize = 12.sp)
     Spacer(Modifier.height(10.dp))
-    Text(AnalysisBus.correctionStatus, color = WindowTheme.Good, fontSize = 14.sp)
+    Text(
+        AnalysisBus.correctionStatus,
+        color = WindowTheme.colorOf(StatusTone.classify(AnalysisBus.correctionStatus)),
+        fontSize = 14.sp,
+    )
     Spacer(Modifier.height(8.dp))
     Text(
         "当前句段 ${AnalysisBus.correctionStartMs}–${AnalysisBus.correctionEndMs} ms · 操作 " +

@@ -20,6 +20,11 @@ enum class StatusTone {
             "采集结果来源与当前路线不一致，已拒绝写入。未改用未标明的预录冒充实时。"
         private const val UNCONFIRMED_WRITE_REJECTED = "参考未确认，已拒绝写入，没有恢复旧的成功结果。"
         private const val INVALID_USER_FILE_REJECTED = "拒绝写入：不是已确认参考的用户录音文件。没有恢复旧的成功结果。"
+        const val CORRECTION_LOAD_FIXTURE_FIRST = "请先加载实验室夹具。"
+        const val CORRECTION_INVALID_SEGMENT = "句段时间范围无效，未改音频。"
+        const val CORRECTION_NO_WET_AUDITION = "还没有可试听的湿声。请先生成预览。"
+        const val CUE_NO_STABLE_PITCH = "听不到稳定音高"
+        const val CUE_STABLE_KEEP_SENTENCE = "音准稳定，保持住。"
 
         fun classify(
             message: String?,
@@ -46,6 +51,19 @@ enum class StatusTone {
 
         fun classifyLive(state: LiveCaptureState): StatusTone =
             classify(state.status, live = state)
+
+        /**
+         * 练习提示句上色：只按 [PracticeCue.pitchLabel] 的既定形态和稳定句全文分类，
+         * 不改 sentence 文字，也不对 sentence / 「失败」做子串模糊匹配。
+         * 仅 [CUE_STABLE_KEEP_SENTENCE] 可为 OK；偏高、偏低、听不到稳定音高都不是 Good。
+         */
+        fun classifyCue(cue: PracticeCue): StatusTone {
+            if (cue.sentence == CUE_STABLE_KEEP_SENTENCE) return OK
+            if (cue.pitchLabel == CUE_NO_STABLE_PITCH) return WARN
+            if (cue.pitchLabel.startsWith("偏高约 ") || cue.pitchLabel.startsWith("偏低约 ")) return WARN
+            if (cue.pitchLabel.startsWith("音准稳定（") && cue.pitchLabel.endsWith("）")) return NEUTRAL
+            return NEUTRAL
+        }
 
         private fun isLiveFailure(text: String, live: LiveCaptureState): Boolean {
             if (live.phase != LiveCapturePhase.FAILED && live.lastFailure == null) return false
@@ -105,6 +123,9 @@ enum class StatusTone {
             if (text.startsWith("试听被打断。")) return true
             if (text.startsWith("示范播放被打断。")) return true
             if (text.startsWith("已取消选择文件")) return true
+            if (text == CORRECTION_LOAD_FIXTURE_FIRST) return true
+            if (text == CORRECTION_INVALID_SEGMENT) return true
+            if (text == CORRECTION_NO_WET_AUDITION) return true
             return false
         }
 
@@ -115,7 +136,9 @@ enum class StatusTone {
             "没有对应的参考音符。",
             "MIDI 事件没有声学录音，不能用合成音色冒充实际演奏。可试听参考音符。",
             "用户导入未保留原音频切片，无法试听实际演奏，仅可试听参考。",
+            "用户导入原音频切片窗口无效或越界，无法试听实际演奏。未改用合成音色冒充实际录音。",
             "这次麦克风采集没有保留原音频切片，无法试听实际演奏，仅可试听参考。未改用合成音色冒充实际录音。",
+            "这次麦克风采集的原音频切片窗口无效或越界，无法试听实际演奏。未改用合成音色冒充实际录音。",
             "没有保留该音的实际音频切片。用户导入的 WAV 若未带原切片，只能试听参考；内置示范可按分析音高合成对照片段，但仍是预录，不是实时。",
             AUDITION_UNAVAILABLE_FALLBACK,
         )
