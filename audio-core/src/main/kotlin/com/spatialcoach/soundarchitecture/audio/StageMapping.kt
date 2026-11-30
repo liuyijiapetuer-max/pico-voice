@@ -21,6 +21,7 @@ object StageMapping {
     const val CENTS_X_RANGE = 0.35f
     const val BAND_MIN_HZ = 80.0
     const val BAND_MAX_HZ = 8000.0
+    const val SPECTRUM_USABLE_FRACTION = 0.85f
 
     fun yFromMidi(midi: Double): Float {
         val t = ((midi - MIDI_LOW) / MIDI_SPAN).toFloat()
@@ -54,6 +55,29 @@ object StageMapping {
     fun bandIndexFromYaw(yawDeg: Float): Int {
         val t = ((yawDeg - startDeg()) / stepDeg())
         return t.toInt().coerceIn(0, BANDS - 1)
+    }
+
+    fun usableSpectrumBins(binCount: Int): Int =
+        (binCount * SPECTRUM_USABLE_FRACTION).toInt().coerceAtLeast(8)
+
+    /** 频谱窗横轴与刻度同一套映射：x / width * usableBins * hzPerBin。 */
+    fun hzFromSpectrumX(x: Float, width: Float, binCount: Int, hzPerBin: Double): Double? {
+        if (width <= 0f || binCount <= 0 || hzPerBin <= 0.0 || !x.isFinite()) return null
+        val usable = usableSpectrumBins(binCount)
+        val bin = ((x / width) * usable).toInt().coerceIn(0, usable - 1)
+        return bin * hzPerBin
+    }
+
+    /** 频率落到现有 36 带扇面；低于 80 Hz 钉第 0 带，高于 8 kHz 钉末带。 */
+    fun bandIndexFromHz(hz: Double): Int? {
+        if (!hz.isFinite() || hz <= 0.0) return null
+        if (hz < BAND_MIN_HZ) return 0
+        if (hz >= BAND_MAX_HZ) return BANDS - 1
+        for (i in 0 until BANDS) {
+            val (lo, hi) = bandHzRange(i)
+            if (hz >= lo && hz < hi) return i
+        }
+        return BANDS - 1
     }
 
     fun bandHzRange(index: Int): Pair<Double, Double> {

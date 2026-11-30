@@ -2,6 +2,7 @@ package com.spatialcoach.soundarchitecture.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pico.spatial.ui.design.Text
@@ -20,6 +22,8 @@ import com.spatialcoach.soundarchitecture.audio.AnalysisBus
 import com.spatialcoach.soundarchitecture.audio.CorrectionModeGate
 import com.spatialcoach.soundarchitecture.audio.CorrectionText
 import com.spatialcoach.soundarchitecture.audio.Fft
+import com.spatialcoach.soundarchitecture.audio.StageInteraction
+import com.spatialcoach.soundarchitecture.audio.StageMapping
 import com.spatialcoach.soundarchitecture.audio.ViewMode
 import kotlin.math.log10
 import kotlin.math.max
@@ -52,13 +56,21 @@ fun SpectrumWindowContent() {
             Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .background(WindowTheme.Panel),
+                .background(WindowTheme.Panel)
+                .pointerInput(frame.spectrum.size, frame.spectrumHzPerBin) {
+                    detectTapGestures { offset ->
+                        val current = AnalysisBus.frame
+                        val probe = StageInteraction.onSpectrumPick(offset.x, size.width.toFloat(), current)
+                            ?: return@detectTapGestures
+                        AnalysisBus.updateProbe(probe, following = false)
+                    }
+                },
         ) {
             val bins = frame.spectrum
             if (bins.isEmpty()) return@Canvas
             val n = bins.size
             val maxMag = bins.max().toDouble().coerceAtLeast(1e-6)
-            val usable = (n * 0.85f).toInt().coerceAtLeast(8)
+            val usable = StageMapping.usableSpectrumBins(n)
             val barW = size.width / usable
             for (i in 0 until usable) {
                 val mag = bins[i].toDouble()

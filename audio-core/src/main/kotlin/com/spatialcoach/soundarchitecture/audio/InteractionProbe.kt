@@ -139,4 +139,26 @@ object StageInteraction {
         }
         return null
     }
+
+    /**
+     * 频谱窗点选：横轴频率走 [StageMapping] 同一套扇面分带，写入现有 FAN probe。
+     * 不进入音高尺跟手，拖拽跟随仍只读。
+     */
+    fun onSpectrumPick(x: Float, width: Float, frame: AnalysisFrame): InteractionProbe? {
+        val hz = StageMapping.hzFromSpectrumX(x, width, frame.spectrum.size, frame.spectrumHzPerBin) ?: return null
+        return onSpectrumHz(hz, frame)
+    }
+
+    fun onSpectrumHz(hz: Double, frame: AnalysisFrame): InteractionProbe? {
+        val idx = StageMapping.bandIndexFromHz(hz) ?: return null
+        val (lo, hi) = StageMapping.bandHzRange(idx)
+        val energy = StageMapping.bandEnergy(frame.spectrum, frame.spectrumHzPerBin, idx)
+        return InteractionProbe(
+            kind = InteractionProbe.Kind.FAN,
+            bandIndex = idx,
+            bandHzLow = lo,
+            bandHzHigh = hi,
+            bandEnergy = energy,
+        )
+    }
 }

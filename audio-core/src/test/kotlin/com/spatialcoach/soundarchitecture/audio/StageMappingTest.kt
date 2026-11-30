@@ -112,4 +112,47 @@ class StageMappingTest {
         assertTrue("对准" in practice && "A4" in practice)
         assertTrue(pro != practice)
     }
+
+    @Test
+    fun spectrumPickUsesSameFanBandsAndDoesNotFollow() {
+        val hzPerBin = 21.533203125
+        val bins = 1024
+        val width = 1000f
+        val frame = AnalysisFrame.silent(bins = bins).copy(spectrumHzPerBin = hzPerBin)
+        val idx125 = StageMapping.bandIndexFromHz(125.0)
+        assertNotNull(idx125)
+        val (lo, hi) = StageMapping.bandHzRange(idx125!!)
+        assertTrue(125.0 >= lo && 125.0 < hi || (idx125 == 0 && 125.0 < hi))
+
+        val usable = StageMapping.usableSpectrumBins(bins)
+        val barW = width / usable
+        val x125 = (125.0 / hzPerBin * barW).toFloat()
+        val hz = StageMapping.hzFromSpectrumX(x125, width, bins, hzPerBin)
+        assertNotNull(hz)
+        val pick = StageInteraction.onSpectrumPick(x125, width, frame)
+        assertNotNull(pick)
+        assertEquals(InteractionProbe.Kind.FAN, pick!!.kind)
+        assertEquals(StageMapping.bandIndexFromHz(hz!!), pick.bandIndex)
+        assertNull(pick.followX)
+        assertNull(pick.followY)
+        val hit = StageInteraction.onHit("SaBand_" + pick.bandIndex, 0f, 0f, pressed = true, frame = frame)
+        assertNotNull(hit)
+        assertFalse(hit!!.second)
+        assertEquals(pick.bandIndex, hit.first.bandIndex)
+        assertEquals(pick.bandHzLow, hit.first.bandHzLow)
+        assertEquals(pick.bandHzHigh, hit.first.bandHzHigh)
+    }
+
+    @Test
+    fun spectrumHzOutsideFanPinsToExistingEdgeBands() {
+        assertEquals(0, StageMapping.bandIndexFromHz(50.0))
+        assertEquals(StageMapping.BANDS - 1, StageMapping.bandIndexFromHz(9000.0))
+        assertNull(StageMapping.bandIndexFromHz(0.0))
+        assertNull(StageMapping.hzFromSpectrumX(0f, 0f, 1024, 21.5))
+        val silent = AnalysisFrame.silent()
+        val probe = StageInteraction.onSpectrumHz(50.0, silent)
+        assertNotNull(probe)
+        assertEquals(0, probe!!.bandIndex)
+        assertNull(probe.followX)
+    }
 }
