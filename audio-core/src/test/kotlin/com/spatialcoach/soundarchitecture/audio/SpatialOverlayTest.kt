@@ -208,6 +208,8 @@ class SpatialOverlayTest {
         val perfPlan = SpatialOverlay.auditionPlan(selected, OverlayAuditionSide.PERFORMANCE)
         assertFalse(perfPlan.available)
         assertTrue(perfPlan.reason!!.contains("未保留原音频切片"))
+        assertEquals(selected.selectedId, refPlan.targetEntityName)
+        assertNull(perfPlan.targetEntityName)
     }
 
     @Test

@@ -34,6 +34,8 @@ import com.spatialcoach.soundarchitecture.audio.CorrectionModeGate
 import com.spatialcoach.soundarchitecture.audio.CorrectionText
 import com.spatialcoach.soundarchitecture.audio.EvaluationPolicy
 import com.spatialcoach.soundarchitecture.audio.FileDemoPlayer
+import com.spatialcoach.soundarchitecture.audio.OVERLAY_SPATIAL_NOTE
+import com.spatialcoach.soundarchitecture.audio.SpatialClipPlayer
 import com.spatialcoach.soundarchitecture.audio.LiveCaptureRequest
 import com.spatialcoach.soundarchitecture.audio.LiveCaptureResult
 import com.spatialcoach.soundarchitecture.audio.LiveInputKind
@@ -76,8 +78,8 @@ fun StageContent() {
             AnalysisBus.publish(frame)
         }
     }
-    val overlayPlayer = remember {
-        CorrectionClipPlayer(context) { frame ->
+    val spatialPlayer = remember {
+        SpatialClipPlayer { frame ->
             AnalysisBus.publish(frame)
         }
     }
@@ -114,7 +116,7 @@ fun StageContent() {
         when (request.action) {
             PracticeSessionRequest.Action.PLAY -> {
                 val rendition = request.rendition ?: return@LaunchedEffect
-                overlayPlayer.stop()
+                spatialPlayer.stop()
                 correctionPlayer.stop()
                 player.stop()
                 AnalysisBus.markPlaying(true)
@@ -128,7 +130,7 @@ fun StageContent() {
                 }
             }
             PracticeSessionRequest.Action.RESUME_DEMO -> {
-                overlayPlayer.stop()
+                spatialPlayer.stop()
                 correctionPlayer.stop()
                 practicePlayer.stop()
                 player.start()
@@ -140,7 +142,7 @@ fun StageContent() {
     val correctionListen = AnalysisBus.correctionListenRequest
     LaunchedEffect(correctionListen?.id) {
         val request = correctionListen ?: return@LaunchedEffect
-        overlayPlayer.stop()
+        spatialPlayer.stop()
         practicePlayer.stop()
         player.stop()
         AnalysisBus.markPlaying(true)
@@ -160,14 +162,62 @@ fun StageContent() {
         correctionPlayer.stop()
         practicePlayer.stop()
         player.stop()
-        AnalysisBus.markPlaying(true)
-        val completed = withContext(Dispatchers.IO) {
-            overlayPlayer.play(request.clip)
+        spatialPlayer.stop()
+        val entityName = request.targetEntityName
+        val entity = entityName?.let { field.overlayEntity(it) }
+        if (entity == null) {
+            AnalysisBus.onOverlayAuditionBindFailed(
+                "找不到构件 ${entityName ?: "（未指定）"}，未开播。未改用非空间播放器。$OVERLAY_SPATIAL_NOTE",
+            )
+            return@LaunchedEffect
         }
+        val bindError = spatialPlayer.prepare(request.clip, entity)
+        if (bindError != null) {
+            AnalysisBus.onOverlayAuditionBindFailed(bindError)
+            return@LaunchedEffect
+        }
+        AnalysisBus.markPlaying(true)
+        val requestId = request.id
+        val completed = withContext(Dispatchers.IO) {
+            spatialPlayer.stream()
+        }
+        if (AnalysisBus.overlayAuditionRequest?.id != requestId) return@LaunchedEffect
         if (completed) {
             AnalysisBus.onOverlayAuditionFinished()
         } else {
             AnalysisBus.onOverlayAuditionCancelled()
+        }
+    }
+
+    val fanListen = AnalysisBus.fanBandListenRequest
+    LaunchedEffect(fanListen?.id) {
+        val request = fanListen ?: return@LaunchedEffect
+        correctionPlayer.stop()
+        practicePlayer.stop()
+        player.stop()
+        spatialPlayer.stop()
+        val entity = field.fanEntity(request.bandIndex)
+        if (entity == null) {
+            AnalysisBus.onFanBandListenBindFailed(
+                "找不到 ${request.entityName}，未开播。未改用非空间播放器。空间音频未头显验收。",
+            )
+            return@LaunchedEffect
+        }
+        val bindError = spatialPlayer.prepare(request.clip, entity)
+        if (bindError != null) {
+            AnalysisBus.onFanBandListenBindFailed(bindError)
+            return@LaunchedEffect
+        }
+        AnalysisBus.markPlaying(true)
+        val requestId = request.id
+        val completed = withContext(Dispatchers.IO) {
+            spatialPlayer.stream()
+        }
+        if (AnalysisBus.fanBandListenRequest?.id != requestId) return@LaunchedEffect
+        if (completed) {
+            AnalysisBus.onFanBandListenFinished()
+        } else {
+            AnalysisBus.onFanBandListenCancelled()
         }
     }
 
@@ -176,7 +226,7 @@ fun StageContent() {
         val request = liveRequest ?: return@LaunchedEffect
         when (request.action) {
             LiveCaptureRequest.Action.START -> {
-                overlayPlayer.stop()
+                spatialPlayer.stop()
                 correctionPlayer.stop()
                 practicePlayer.stop()
                 player.stop()
@@ -247,7 +297,7 @@ fun StageContent() {
         onDispose {
             unregisterSystem<SoundFieldSystem>()
             SoundFieldRuntime.uninstall()
-            overlayPlayer.stop()
+            spatialPlayer.stop()
             correctionPlayer.stop()
             practicePlayer.stop()
             player.stop()
@@ -360,6 +410,10 @@ private fun StageHud(modifier: Modifier = Modifier) {
             if (AnalysisBus.followingHand) {
                 Text("标记正在跟手，松开后回到当前音高。这是查看，不是修音。手势尚未通过稳定性测试。", color = WindowTheme.Ink, fontSize = 11.sp)
             }
+        }
+        val fanStatus = AnalysisBus.fanBandListenStatus
+        if (fanStatus.isNotBlank()) {
+            Text(fanStatus, color = WindowTheme.Ink, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp))
         }
         Row(Modifier.padding(top = 8.dp)) {
             ModeToggle(color = WindowTheme.Champagne)

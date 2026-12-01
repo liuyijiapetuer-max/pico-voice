@@ -99,6 +99,10 @@ fun SpectrumWindowContent() {
         if (probe != null && probe.kind == com.spatialcoach.soundarchitecture.audio.InteractionProbe.Kind.FAN) {
             Spacer(Modifier.height(8.dp))
             Text(probe.readout(AnalysisBus.mode), color = WindowTheme.AmberDim, fontSize = 13.sp)
+            val listenStatus = AnalysisBus.fanBandListenStatus
+            if (listenStatus.isNotBlank()) {
+                Text(listenStatus, color = WindowTheme.Ink, fontSize = 12.sp)
+            }
         }
         if (CorrectionModeGate.correctionVisible(AnalysisBus.mode)) {
             val preview = AnalysisBus.correctionSession?.preview

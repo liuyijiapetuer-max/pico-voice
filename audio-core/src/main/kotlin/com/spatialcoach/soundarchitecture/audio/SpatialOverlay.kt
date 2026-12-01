@@ -82,6 +82,7 @@ data class OverlayAuditionPlan(
     val reason: String? = null,
     val prerecorded: Boolean,
     val banner: String,
+    val targetEntityName: String? = null,
 )
 
 /**
@@ -316,6 +317,7 @@ object SpatialOverlay {
                         ),
                         prerecorded = true,
                         banner = EvaluationPolicy.PRERECORDED_BANNER,
+                        targetEntityName = member.id,
                     )
                 }
             }
@@ -365,6 +367,7 @@ object SpatialOverlay {
                     clip = clip,
                     prerecorded = prerecorded,
                     banner = banner,
+                    targetEntityName = member.id,
                 )
             }
         }
@@ -422,6 +425,7 @@ object SpatialOverlay {
             ),
             prerecorded = prerecorded,
             banner = banner,
+            targetEntityName = member.id,
         )
     }
 

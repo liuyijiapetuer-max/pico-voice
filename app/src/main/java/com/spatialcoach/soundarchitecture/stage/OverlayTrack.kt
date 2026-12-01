@@ -65,6 +65,16 @@ class OverlayTrack(parent: Entity) {
         hideAll()
     }
 
+    fun entityFor(memberId: String): Entity? {
+        if (memberId.isEmpty() || memberId.startsWith("SaOverlayGrid_")) return null
+        for (slot in slots) {
+            for (entity in slot.all) {
+                if (entity.getName() == memberId) return entity
+            }
+        }
+        return null
+    }
+
     fun apply(scene: OverlayScene) {
         val rotation = SpatialOverlay.viewRotationDeg(scene.view)
         root.components[TransformComponent::class.java]?.apply {

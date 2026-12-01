@@ -91,6 +91,12 @@ object AnalysisBus {
     var overlayAuditionRequest by mutableStateOf<OverlayAuditionRequest?>(null)
         private set
 
+    var fanBandListenRequest by mutableStateOf<FanBandListenRequest?>(null)
+        private set
+
+    var fanBandListenStatus by mutableStateOf("")
+        private set
+
     val liveCapture = LiveCaptureCoordinator()
 
     var liveCaptureRequest by mutableStateOf<LiveCaptureRequest?>(null)
@@ -117,6 +123,7 @@ object AnalysisBus {
     private var requestSeq = 0L
     private var correctionListenSeq = 0L
     private var overlayAuditionSeq = 0L
+    private var fanBandListenSeq = 0L
     private var liveCaptureSeq = 0L
     private var liveTakeSeq = 0L
     private val importJobs = HashMap<ImportSlot, Job>()
@@ -176,6 +183,9 @@ object AnalysisBus {
         if (next?.kind == InteractionProbe.Kind.OVERLAY && overlayId != null) {
             selectOverlay(overlayId)
         }
+        if (next?.kind == InteractionProbe.Kind.FAN) {
+            maybeRequestFanBandListen(next)
+        }
     }
 
     fun clearFollow() {
@@ -188,6 +198,7 @@ object AnalysisBus {
         overlayFocus = OverlayContentKind.DEMO
         practiceStatus = "正在播放${rendition.label}。这是内置合成示范，不会记为用户第一遍或重奏。${EvaluationPolicy.PRERECORDED_BANNER}。"
         demoPausedForPractice = true
+        clearFanBandListenRequest()
         practiceRequest = PracticeSessionRequest(
             id = requestSeq,
             action = PracticeSessionRequest.Action.PLAY,
@@ -201,6 +212,7 @@ object AnalysisBus {
         overlayFocus = OverlayContentKind.DEMO
         demoPausedForPractice = false
         practiceStatus = "已恢复舞台演示回放（合成音轨，非真麦）。在途导入已失效。"
+        clearFanBandListenRequest()
         practiceRequest = PracticeSessionRequest(
             id = requestSeq,
             action = PracticeSessionRequest.Action.RESUME_DEMO,
@@ -323,14 +335,16 @@ object AnalysisBus {
             return
         }
         demoPausedForPractice = true
+        clearFanBandListenRequest()
         overlayAuditionSeq += 1
         overlayAuditionRequest = OverlayAuditionRequest(
             id = overlayAuditionSeq,
             clip = clip,
             side = side,
             banner = plan.banner,
+            targetEntityName = plan.targetEntityName,
         )
-        overlayStatus = "正在试听${clip.label}。${plan.banner}"
+        overlayStatus = "正在试听${clip.label}。${plan.banner}。$OVERLAY_SPATIAL_NOTE"
     }
 
     fun onOverlayAuditionFinished() {
@@ -338,15 +352,21 @@ object AnalysisBus {
         val side = overlayAuditionRequest?.side
         val banner = overlayAuditionRequest?.banner ?: overlayScene.sourceBanner
         overlayStatus = when (side) {
-            OverlayAuditionSide.REFERENCE -> "已听完参考片段。$banner"
-            OverlayAuditionSide.PERFORMANCE -> "已听完实际对照片段。$banner"
+            OverlayAuditionSide.REFERENCE -> "已听完参考片段。$banner $OVERLAY_SPATIAL_NOTE"
+            OverlayAuditionSide.PERFORMANCE -> "已听完实际对照片段。$banner $OVERLAY_SPATIAL_NOTE"
             null -> overlayStatus
         }
     }
 
     fun onOverlayAuditionCancelled() {
         playing = false
-        overlayStatus = "试听被打断。${overlayScene.sourceBanner}"
+        overlayStatus = "试听被打断。${overlayScene.sourceBanner} $OVERLAY_SPATIAL_NOTE"
+    }
+
+    fun onOverlayAuditionBindFailed(reason: String) {
+        playing = false
+        overlayAuditionRequest = null
+        overlayStatus = reason
     }
 
     fun reportMicPermissionDenied() {
@@ -382,6 +402,7 @@ object AnalysisBus {
         }
         invalidateInFlightImports("正在开始实时采集。在途导入已失效，已成功的用户文件未改写。")
         demoPausedForPractice = true
+        clearFanBandListenRequest()
         liveCaptureSeq += 1
         liveCaptureRequest = LiveCaptureRequest(
             id = liveCaptureSeq,
@@ -587,6 +608,7 @@ object AnalysisBus {
             return
         }
         demoPausedForPractice = true
+        clearFanBandListenRequest()
         correctionListenSeq += 1
         correctionListenRequest = CorrectionListenRequest(
             id = correctionListenSeq,
@@ -610,6 +632,102 @@ object AnalysisBus {
         playing = false
         correctionStatus = "试听被打断。${CorrectionText.SOURCE_NOTE}"
     }
+
+    private fun maybeRequestFanBandListen(probe: InteractionProbe) {
+        val index = probe.bandIndex
+        if (index == null || index !in 0 until StageMapping.BANDS) {
+            fanBandListenStatus = "频带点选无效，未开播。${EvaluationPolicy.PRERECORDED_BANNER}。空间音频未头显验收。"
+            return
+        }
+        if (fanBandListenRequest?.bandIndex == index) return
+        val prepared = fanBandSource()
+        val source = prepared.first
+        val banner = prepared.second
+        if (source == null) {
+            fanBandListenStatus = banner + " 空间音频未头显验收。"
+            return
+        }
+        val plan = BandIsolate.plan(source, index, banner)
+        val isolated = plan.clip
+        if (!plan.available || isolated == null) {
+            fanBandListenStatus = (plan.reason ?: "无法带限试听。") + " " + plan.banner + "。空间音频未头显验收。"
+            return
+        }
+        demoPausedForPractice = true
+        fanBandListenSeq += 1
+        fanBandListenRequest = FanBandListenRequest(
+            id = fanBandListenSeq,
+            bandIndex = plan.bandIndex,
+            clip = isolated,
+            entityName = plan.entityName,
+            banner = plan.banner,
+            bandHzLow = plan.bandHzLow,
+            bandHzHigh = plan.bandHzHigh,
+        )
+        fanBandListenStatus = "正在试听第 " + (index + 1) + " 带（" + plan.bandHzLow.toInt() + "–" + plan.bandHzHigh.toInt() + " Hz）。" + plan.banner + "。空间音频未头显验收。"
+    }
+
+    private fun fanBandSource(): Pair<PcmClip?, String> {
+        when (overlayFocus) {
+            OverlayContentKind.USER_IMPORT -> {
+                if (!userImports.state.referenceConfirmed) {
+                    return null to "练习谱尚未经现有导入流程确认，不能用合成音色冒充实际演奏做频带试听。"
+                }
+                val take = lastAlignment?.take ?: userImports.state.retake ?: userImports.state.first
+                if (take == null || take.fragmentId != PracticeFragments.ID_V1 || take.source != InputSource.USER_WAV_FILE) {
+                    return null to "当前用户导入不是已确认的 " + PracticeFragments.ID_V1 + "，不能做频带试听。"
+                }
+                val audio = take.audio
+                if (audio == null || audio.samples.isEmpty()) {
+                    return null to "用户导入未保留原波形，无法带限试听。未改用合成音色冒充实际演奏。"
+                }
+                return audio to EvaluationPolicy.sourceBanner(take.source)
+            }
+            OverlayContentKind.LIVE_CAPTURE -> {
+                val take = liveAlignment?.take
+                val reason = when (take?.source) {
+                    InputSource.MIDI_EVENTS -> "MIDI 事件没有声学录音，不能用合成音色冒充实际演奏做频带试听。"
+                    InputSource.MICROPHONE_MONO -> "麦克风采集没有可用于带限的原波形切片，不能用合成音色冒充实际演奏做频带试听。"
+                    else -> "当前焦点不是默认演示或已确认的用户 WAV，不能做频带试听。"
+                }
+                return null to reason
+            }
+            OverlayContentKind.DEMO -> {
+                val clip = PcmClip(
+                    samples = Signals.demoMelody(FileDemoPlayer.SAMPLE_RATE),
+                    sampleRate = FileDemoPlayer.SAMPLE_RATE,
+                    label = "合成演示旋律（${EvaluationPolicy.PRERECORDED_BANNER}）",
+                    sourceName = "signals-demo-melody",
+                )
+                return clip to EvaluationPolicy.PRERECORDED_BANNER
+            }
+        }
+    }
+
+    private fun clearFanBandListenRequest() {
+        fanBandListenRequest = null
+    }
+
+    fun onFanBandListenFinished() {
+        val request = fanBandListenRequest
+        playing = false
+        if (request == null) return
+        fanBandListenRequest = null
+        fanBandListenStatus = "已听完第 " + (request.bandIndex + 1) + " 带（" + request.bandHzLow.toInt() + "–" + request.bandHzHigh.toInt() + " Hz）。" + request.banner + "。空间音频未头显验收。"
+    }
+
+    fun onFanBandListenCancelled() {
+        val banner = fanBandListenRequest?.banner ?: EvaluationPolicy.PRERECORDED_BANNER
+        playing = false
+        fanBandListenRequest = null
+        fanBandListenStatus = "频带试听被打断。" + banner + "。空间音频未头显验收。"
+    }
+
+    fun onFanBandListenBindFailed(reason: String) {
+        playing = false
+        fanBandListenRequest = null
+        fanBandListenStatus = reason
+    }
 }
 
 data class OverlayAuditionRequest(
@@ -617,7 +735,21 @@ data class OverlayAuditionRequest(
     val clip: PcmClip,
     val side: OverlayAuditionSide,
     val banner: String,
+    val targetEntityName: String? = null,
 )
+
+data class FanBandListenRequest(
+    val id: Long,
+    val bandIndex: Int,
+    val clip: PcmClip,
+    val entityName: String,
+    val banner: String,
+    val bandHzLow: Double,
+    val bandHzHigh: Double,
+)
+
+
+const val OVERLAY_SPATIAL_NOTE = "参考线框是图纸，青色是砌入；试听从该构件发出（空间音频未头显验收）。"
 
 data class CorrectionListenRequest(
     val id: Long,

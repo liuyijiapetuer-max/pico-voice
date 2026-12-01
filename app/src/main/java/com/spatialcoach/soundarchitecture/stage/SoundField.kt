@@ -21,6 +21,8 @@ import com.spatialcoach.soundarchitecture.audio.Tuning
 import com.spatialcoach.soundarchitecture.audio.ViewMode
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.math.log10
 import kotlin.math.pow
 
@@ -42,6 +44,7 @@ class SoundField {
     private val errorStem: ModelEntity
     private val floor: ModelEntity
     private val probeMarker: ModelEntity
+    private val fanProbe: ModelEntity
     private val rulerHit: ModelEntity
     private val correctionMarks: List<ModelEntity>
 
@@ -156,6 +159,20 @@ class SoundField {
             root.addChild(this)
         }
 
+        val fanMat = UnlitMaterial.create(BlendingMode.TRANSPARENT).apply {
+            setBaseColorTexture(SolidTextures.color(0xCC68C5D0.toInt()))
+            setCullingMode(MaterialCullingMode.NONE)
+            setOpacity(0.9f)
+        }
+        fanProbe = ModelEntity(sphere, fanMat).apply {
+            setName("SaFanProbe")
+            components[TransformComponent::class.java]?.apply {
+                setPosition(Vector3(0f, FLOOR_Y + 0.28f, 0f))
+                setScaleVector(Vector3(0.01f, 0.01f, 0.01f))
+            }
+            root.addChild(this)
+        }
+
         val hitMat = UnlitMaterial.create(BlendingMode.TRANSPARENT).apply {
             setBaseColorTexture(SolidTextures.color(0x11E8C48A.toInt()))
             setCullingMode(MaterialCullingMode.NONE)
@@ -205,6 +222,7 @@ class SoundField {
         updateWedges(frame, mode, grow)
         updatePitch(frame, probe, following)
         updateProbeMarker(probe, following)
+        updateFanProbe(probe)
     }
 
     fun applyCorrection(mode: ViewMode, session: CorrectionSession?) {
@@ -295,6 +313,24 @@ class SoundField {
             setScaleVector(if (show && !following) Vector3(0.85f, 0.85f, 0.85f) else Vector3(0.01f, 0.01f, 0.01f))
         }
     }
+
+    private fun updateFanProbe(probe: InteractionProbe?) {
+        val index = probe?.bandIndex
+        val show = probe?.kind == InteractionProbe.Kind.FAN && index != null && index in wedges.indices
+        val angleDeg = if (show) startDeg() + (index!! + 0.5f) * stepDeg() else 0f
+        val rad = Math.toRadians(angleDeg.toDouble())
+        val radius = 0.7f * RADIUS_SCALE
+        val x = (sin(rad) * radius).toFloat()
+        val z = (-cos(rad) * radius).toFloat()
+        fanProbe.components[TransformComponent::class.java]?.apply {
+            setPosition(Vector3(x, FLOOR_Y + 0.28f, z))
+            setScaleVector(if (show) Vector3(0.12f, 0.12f, 0.12f) else Vector3(0.01f, 0.01f, 0.01f))
+        }
+    }
+
+    fun fanEntity(index: Int): Entity? = wedges.getOrNull(index)
+
+    fun overlayEntity(memberId: String): Entity? = overlay.entityFor(memberId)
 
     private fun enableInteraction() {
         val targets = wedges + ticks + listOf(ruler, rulerHit, targetMarker, currentMarker, errorStem, probeMarker)
