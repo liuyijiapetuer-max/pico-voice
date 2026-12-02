@@ -1,10 +1,11 @@
 # 声之建筑
 
-实时声音可视化：同一套分析引擎，服务专业调音和乐器初学者。
+> 赛道：最佳沉浸内容创作。开发模式：Unity OpenXR，Full Space。参赛工程是 `UnitySoundRoom/`。
+> 一间房间，四个声部：音高、节奏、音量、音色。编辑器里按住鼠标右键转头，左右声跟着变。
+> 真机头动尚未复核。听不出左右之前，不要把这条改回 Spatial 赛道。
+> 下面的 Kotlin `:audio-core` 是测量参考，不是沉浸赛道的安装包。`claimFixed` 仍为 false。
 
-这是 PICO Space Program 2026 Spatial 赛道的独立参赛应用。仓库：https://github.com/liuyijiapetuer-max/pico-voice
-
-包名必须是 `com.spatialcoach.soundarchitecture`，与《曝光暗房》分开，不修改也不搬用那边的工程。仓库里的《声之建筑-落地方案.pdf》是历史文档，不再作为实现目标。
+实时声音可视化：同一套分析引擎，服务专业调音和乐器初学者。Kotlin 工程保持包名 `com.spatialcoach.soundarchitecture`，不并入《曝光暗房》。仓库里的《声之建筑-落地方案.pdf》是历史文档，不再作为实现目标。
 
 ## 当前范围（M2 + V3.0 首期增量）
 

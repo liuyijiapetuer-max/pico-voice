@@ -18,3 +18,11 @@ stability/logcat-*.txt
 stability/applog-*.txt
 # 官方通过轮次引用的应用日志（小文件）例外入库；完整 logcat 与中断轮次仍忽略
 !stability/applog-20261112-085904.txt
+
+# Unity 参赛工程生成目录，不入库
+UnitySoundRoom/Library/
+UnitySoundRoom/Temp/
+UnitySoundRoom/Logs/
+UnitySoundRoom/obj/
+UnitySoundRoom/UserSettings/
+
