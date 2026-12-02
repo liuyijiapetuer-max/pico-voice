@@ -124,7 +124,10 @@ class CorrectionResidualOverlayTest {
             }
         }
         val (x, z) = CorrectionResidualOverlay.fanXZ(indices.first())
-        assertTrue(x in -1.2f..1.2f)
-        assertTrue(z in -1.2f..0.2f)
+        val pose = HouseLayout.poseForBand(indices.first())
+        assertEquals(pose.x, x)
+        assertEquals(pose.z, z)
+        assertTrue(x in -HouseLayout.HALF_X - 0.02f..HouseLayout.HALF_X + 0.02f)
+        assertTrue(z in -HouseLayout.HALF_Z - 0.02f..HouseLayout.HALF_Z + 0.02f)
     }
 }

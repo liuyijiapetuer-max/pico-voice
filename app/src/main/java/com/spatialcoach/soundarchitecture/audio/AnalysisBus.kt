@@ -97,6 +97,17 @@ object AnalysisBus {
     var fanBandListenStatus by mutableStateOf("")
         private set
 
+    var defectWallStatus by mutableStateOf(HouseLayout.DEFECT_EMPTY_STATUS)
+        private set
+
+    var approachStatus by mutableStateOf(
+        "走近突出尚未读取官方头显位姿，点选仍可突出一带。空间音频未头显验收。",
+    )
+        private set
+
+    var approachBandIndex by mutableStateOf<Int?>(null)
+        private set
+
     val liveCapture = LiveCaptureCoordinator()
 
     var liveCaptureRequest by mutableStateOf<LiveCaptureRequest?>(null)
@@ -186,6 +197,34 @@ object AnalysisBus {
         if (next?.kind == InteractionProbe.Kind.FAN) {
             maybeRequestFanBandListen(next)
         }
+    }
+
+    /**
+     * 由舞台每帧写入缺陷墙状态与官方头显走近结果。
+     * 走近可突出一带并走同一路带限试听；一路对象音不能多面同时出声。
+     * 跟手或叠合点选时不抢 probe。
+     */
+    fun publishHouseRuntime(defectStatus: String, approachIndex: Int?, approachNote: String) {
+        if (defectWallStatus != defectStatus) defectWallStatus = defectStatus
+        if (approachStatus != approachNote) approachStatus = approachNote
+        if (approachBandIndex != approachIndex) approachBandIndex = approachIndex
+        if (followingHand) return
+        if (probe?.kind == InteractionProbe.Kind.OVERLAY) return
+        if (approachIndex == null || approachIndex !in 0 until StageMapping.BANDS) return
+        if (probe?.kind == InteractionProbe.Kind.FAN && probe?.bandIndex == approachIndex) {
+            return
+        }
+        val (lo, hi) = StageMapping.bandHzRange(approachIndex)
+        val energy = StageMapping.bandEnergy(frame.spectrum, frame.spectrumHzPerBin, approachIndex)
+        val next = InteractionProbe(
+            kind = InteractionProbe.Kind.FAN,
+            bandIndex = approachIndex,
+            bandHzLow = lo,
+            bandHzHigh = hi,
+            bandEnergy = energy,
+        )
+        probe = next
+        maybeRequestFanBandListen(next)
     }
 
     fun clearFollow() {

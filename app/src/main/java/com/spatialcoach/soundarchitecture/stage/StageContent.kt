@@ -33,6 +33,7 @@ import com.spatialcoach.soundarchitecture.audio.CorrectionClipPlayer
 import com.spatialcoach.soundarchitecture.audio.CorrectionModeGate
 import com.spatialcoach.soundarchitecture.audio.CorrectionText
 import com.spatialcoach.soundarchitecture.audio.EvaluationPolicy
+import com.spatialcoach.soundarchitecture.audio.HouseLayout
 import com.spatialcoach.soundarchitecture.audio.FileDemoPlayer
 import com.spatialcoach.soundarchitecture.audio.OVERLAY_SPATIAL_NOTE
 import com.spatialcoach.soundarchitecture.audio.SpatialClipPlayer
@@ -415,6 +416,24 @@ private fun StageHud(modifier: Modifier = Modifier) {
         if (fanStatus.isNotBlank()) {
             Text(fanStatus, color = WindowTheme.Ink, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp))
         }
+        Text(
+            HouseLayout.HOUSE_NOTE,
+            color = WindowTheme.Ink,
+            fontSize = 11.sp,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        Text(
+            AnalysisBus.defectWallStatus,
+            color = WindowTheme.Ink,
+            fontSize = 11.sp,
+            modifier = Modifier.padding(top = 2.dp),
+        )
+        Text(
+            AnalysisBus.approachStatus,
+            color = WindowTheme.Ink,
+            fontSize = 11.sp,
+            modifier = Modifier.padding(top = 2.dp),
+        )
         Row(Modifier.padding(top = 8.dp)) {
             ModeToggle(color = WindowTheme.Champagne)
         }

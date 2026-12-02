@@ -13,6 +13,9 @@ import java.util.concurrent.atomic.AtomicBoolean
  * 一路 PCM 对象音：在 AudioTrack.Builder.build() 之前用
  * [SpatialAudioTrackExtension] 绑到传入的一个 Entity。
  * 绑定失败不会退回非空间 AudioTrack。一次只持有一路 track。
+ * 声音房子的带限声源绑在对应 Entity 上，距离/方位交给官方 OBJECT 模式；
+ * 未加应用侧距离增益，这不是自研 HRTF。一路 track 无法让附近多面同时出声。
+ * 空间音频未头显验收。
  */
 class SpatialClipPlayer(
     private val onFrame: (AnalysisFrame) -> Unit,

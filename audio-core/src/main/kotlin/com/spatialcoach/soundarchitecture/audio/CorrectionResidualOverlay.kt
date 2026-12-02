@@ -1,8 +1,5 @@
 package com.spatialcoach.soundarchitecture.audio
 
-import kotlin.math.cos
-import kotlin.math.sin
-
 /**
  * 专业模式实验室预览的处理前/预览后残差示意（纯几何）。
  * 仅在 [CorrectionModeGate.correctionVisible] 且已有 [CorrectionSession.preview] 时产出可画标记。
@@ -110,7 +107,9 @@ object CorrectionResidualOverlay {
         val indices = overlappingBandIndices(band)
         if (indices.isEmpty()) return emptyList()
         val mid = indices[indices.size / 2]
-        val (x, z) = fanXZ(mid)
+        val pose = HouseLayout.poseForBand(mid)
+        val x = pose.x
+        val z = pose.z
         val beforeH = heightFromEnergy(evidence.dryBandRms)
         val afterH = heightFromEnergy(evidence.wetBandRms)
         return listOf(
@@ -118,7 +117,7 @@ object CorrectionResidualOverlay {
                 id = "SaCorrectionBeforeBand",
                 role = CorrectionResidualRole.BEFORE,
                 x = x - 0.05f,
-                y = StageMapping.FLOOR_Y + beforeH / 2f,
+                y = pose.y + beforeH / 2f,
                 z = z,
                 sx = 0.07f,
                 sy = beforeH,
@@ -129,7 +128,7 @@ object CorrectionResidualOverlay {
                 id = "SaCorrectionAfterBand",
                 role = CorrectionResidualRole.AFTER,
                 x = x + 0.05f,
-                y = StageMapping.FLOOR_Y + afterH / 2f,
+                y = pose.y + afterH / 2f,
                 z = z + MARK_Z_BIAS,
                 sx = 0.07f,
                 sy = afterH,
@@ -183,11 +182,10 @@ object CorrectionResidualOverlay {
     }
 
     fun fanXZ(index: Int, radius: Float = FAN_RADIUS): Pair<Float, Float> {
-        val angleDeg = StageMapping.startDeg() + (index + 0.5f) * StageMapping.stepDeg()
-        val rad = Math.toRadians(angleDeg.toDouble())
-        val x = (sin(rad) * radius).toFloat()
-        val z = (-cos(rad) * radius).toFloat()
-        return x to z
+        // 残差示意钉在声音房子对应带的位置上，不再使用旧扇面半径。
+        // radius 保留以兼容既有调用，当前布局不使用它。
+        val pose = HouseLayout.poseForBand(index)
+        return pose.x to pose.z
     }
 
     fun heightFromEnergy(energy: Double): Float {

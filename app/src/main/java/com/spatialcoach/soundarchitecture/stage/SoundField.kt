@@ -8,6 +8,7 @@ import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.ecs.resource.BlendingMode
 import com.pico.spatial.core.ecs.resource.MaterialCullingMode
 import com.pico.spatial.core.ecs.resource.MeshResource
+import com.pico.spatial.core.ecs.resource.TextureResource
 import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.EulerAngles
 import com.pico.spatial.core.math.Vector3
@@ -15,20 +16,22 @@ import com.spatialcoach.soundarchitecture.audio.AnalysisFrame
 import com.spatialcoach.soundarchitecture.audio.CorrectionResidualOverlay
 import com.spatialcoach.soundarchitecture.audio.CorrectionResidualScene
 import com.spatialcoach.soundarchitecture.audio.CorrectionSession
+import com.spatialcoach.soundarchitecture.audio.HouseLayout
 import com.spatialcoach.soundarchitecture.audio.InteractionProbe
 import com.spatialcoach.soundarchitecture.audio.StageMapping
 import com.spatialcoach.soundarchitecture.audio.Tuning
 import com.spatialcoach.soundarchitecture.audio.ViewMode
-import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.log10
-import kotlin.math.pow
 
 /**
- * 主舞台上的空间可视化：前方一张随频谱起伏的扇面，中央一条音高尺，
- * 目标音和当前音是两个可量的空间位置。不是 24 柱回放，也不是灯光秀。
+ * 主舞台上的空间可视化：现有 36 带按同一把 [StageMapping] 尺排成可走入的声音房子
+ * （低频地基、中频墙、高频屋顶），中央一条音高尺，练习叠合仍留在这栋房子里。
+ * 不是一块只能点选的平面板，也不是 24 柱回放或灯光秀。
+ *
+ * 一带对应一个已有 [SaBand_] Entity。带限试听仍走同一路 SpatialClipPlayer，
+ * 绑到该实体上由官方 OBJECT 模式做距离/方位；未加应用侧距离增益，不是自研 HRTF。
+ * 一路 AudioTrack 无法让附近多面同时出声，本布局不把多路空间声写成已达成。
+ * [updateWedges] 不按 probe 着色。空间音频未头显验收。完成度 0。
  */
 class SoundField {
 
@@ -37,6 +40,9 @@ class SoundField {
     private val overlay = OverlayTrack(root)
 
     private val wedges: List<ModelEntity>
+    private val bandMaterials: List<UnlitMaterial>
+    private val solidTextures: Map<HouseLayout.Storey, TextureResource>
+    private val crackedTextures: Map<HouseLayout.Storey, TextureResource>
     private val targetMarker: ModelEntity
     private val currentMarker: ModelEntity
     private val ruler: ModelEntity
@@ -49,27 +55,42 @@ class SoundField {
     private val correctionMarks: List<ModelEntity>
 
     init {
-        val wedgeModel = SoundMeshes.unitWedge(WEDGE_SPAN)
-        val wedgeRes = MeshResource.createWithMeshModel(
-            model = wedgeModel,
-            bounds = SoundMeshes.boundsOf(wedgeModel.positions),
-            name = "SaSpectrumWedge",
+        val boxModel = SoundMeshes.unitBox()
+        val boxRes = MeshResource.createWithMeshModel(
+            model = boxModel,
+            bounds = SoundMeshes.boundsOf(boxModel.positions),
+            name = "SaHouseBand",
         )
-        val wedgeMat = UnlitMaterial.create().apply {
-            setBaseColorTexture(SolidTextures.color(0xE6C48A7A.toInt()))
-        }
+        // 色值沿用本文件已有舞台色，不为缺陷墙另发明主题色。
+        solidTextures = mapOf(
+            HouseLayout.Storey.FOUNDATION to SolidTextures.color(0xE6C48A7A.toInt()),
+            HouseLayout.Storey.WALL to SolidTextures.color(0x99D4B483.toInt()),
+            HouseLayout.Storey.ROOF to SolidTextures.color(0xFF8A97AD.toInt()),
+        )
+        crackedTextures = mapOf(
+            HouseLayout.Storey.FOUNDATION to SolidTextures.cracked(0xCCE07A5F.toInt()),
+            HouseLayout.Storey.WALL to SolidTextures.cracked(0xCCE07A5F.toInt()),
+            HouseLayout.Storey.ROOF to SolidTextures.cracked(0xCCE07A5F.toInt()),
+        )
+        val materials = ArrayList<UnlitMaterial>(BANDS)
         wedges = (0 until BANDS).map { i ->
-            ModelEntity(wedgeRes, wedgeMat).apply {
+            val storey = HouseLayout.storeyForBand(i)
+            val mat = UnlitMaterial.create().apply {
+                setBaseColorTexture(solidTextures.getValue(storey))
+            }
+            materials += mat
+            val pose = HouseLayout.poseForBand(i)
+            ModelEntity(boxRes, mat).apply {
                 setName("SaBand_$i")
-                val angleDeg = startDeg() + (i + 0.5f) * stepDeg()
                 components[TransformComponent::class.java]?.apply {
-                    setEulerAngles(EulerAngles(pitch = 0f, yaw = angleDeg, roll = 0f))
-                    setScaleVector(Vector3(RADIUS_SCALE, 0.05f, RADIUS_SCALE))
-                    setPosition(Vector3(0f, FLOOR_Y, 0f))
+                    setEulerAngles(EulerAngles(pitch = 0f, yaw = 0f, roll = 0f))
+                    setScaleVector(Vector3(pose.sx, pose.sy, pose.sz))
+                    setPosition(Vector3(pose.x, pose.y, pose.z))
                 }
                 root.addChild(this)
             }
         }
+        bandMaterials = materials
 
         val rodModel = SoundMeshes.unitRod()
         val rodRes = MeshResource.createWithMeshModel(
@@ -217,12 +238,18 @@ class SoundField {
 
     val floorEntity: Entity get() = floor
 
-    fun apply(frame: AnalysisFrame, mode: ViewMode, probe: InteractionProbe?, following: Boolean) {
+    fun apply(
+        frame: AnalysisFrame,
+        mode: ViewMode,
+        probe: InteractionProbe?,
+        following: Boolean,
+        approachBandIndex: Int? = null,
+    ) {
         val grow = dynamicsScale(frame.dbfs)
         updateWedges(frame, mode, grow)
         updatePitch(frame, probe, following)
         updateProbeMarker(probe, following)
-        updateFanProbe(probe)
+        updateFanProbe(probe, approachBandIndex)
     }
 
     fun applyCorrection(mode: ViewMode, session: CorrectionSession?) {
@@ -249,19 +276,34 @@ class SoundField {
         }
     }
 
+    /**
+     * 缺陷墙破损外观只跟已有校正预览证据走，不按 probe 着色。
+     * [HouseLayout.DefectWallState.claimFixed] 为 true 时仍不画「已修好」，只当作不可用。
+     */
+    fun applyDefectWall(state: HouseLayout.DefectWallState) {
+        val flagged = if (!state.available || state.claimFixed) emptySet() else state.bandIndices
+        for (i in wedges.indices) {
+            val storey = HouseLayout.storeyForBand(i)
+            val texture = if (i in flagged) crackedTextures.getValue(storey) else solidTextures.getValue(storey)
+            bandMaterials[i].setBaseColorTexture(texture)
+        }
+    }
+
+    /**
+     * 按房子布局放置 36 带，能量只轻微改变厚度。
+     * 不按 probe 或选中状态改色。
+     */
     private fun updateWedges(frame: AnalysisFrame, mode: ViewMode, grow: Float) {
         val spectrum = frame.spectrum
         val showSpectrum = mode == ViewMode.PROFESSIONAL
         for (i in wedges.indices) {
             val energy = if (spectrum.isEmpty()) 0f else bandEnergy(spectrum, frame.spectrumHzPerBin, i)
-            val height = if (showSpectrum) {
-                (0.06f + energy * 1.15f) * grow
-            } else {
-                0.08f * grow
+            val pose = HouseLayout.poseForBand(i)
+            val scale = HouseLayout.energyScale(pose, energy, grow, showSpectrum)
+            wedges[i].components[TransformComponent::class.java]?.apply {
+                setPosition(Vector3(pose.x, pose.y, pose.z))
+                setScaleVector(Vector3(scale.first, scale.second, scale.third))
             }
-            wedges[i].components[TransformComponent::class.java]?.setScaleVector(
-                Vector3(RADIUS_SCALE, height.coerceIn(0.04f, 1.6f), RADIUS_SCALE),
-            )
         }
     }
 
@@ -303,7 +345,6 @@ class SoundField {
         return (0.45 + 0.7 * t).toFloat()
     }
 
-
     private fun updateProbeMarker(probe: InteractionProbe?, following: Boolean) {
         val show = probe?.kind == InteractionProbe.Kind.RULER
         val x = if (show) (probe?.followX ?: StageMapping.xFromCents(probe?.cents ?: 0.0)) else 0f
@@ -314,16 +355,19 @@ class SoundField {
         }
     }
 
-    private fun updateFanProbe(probe: InteractionProbe?) {
-        val index = probe?.bandIndex
-        val show = probe?.kind == InteractionProbe.Kind.FAN && index != null && index in wedges.indices
-        val angleDeg = if (show) startDeg() + (index!! + 0.5f) * stepDeg() else 0f
-        val rad = Math.toRadians(angleDeg.toDouble())
-        val radius = 0.7f * RADIUS_SCALE
-        val x = (sin(rad) * radius).toFloat()
-        val z = (-cos(rad) * radius).toFloat()
+    private fun updateFanProbe(probe: InteractionProbe?, approachBandIndex: Int?) {
+        val index = when {
+            probe?.kind == InteractionProbe.Kind.FAN && probe.bandIndex != null && probe.bandIndex in wedges.indices ->
+                probe.bandIndex
+            approachBandIndex != null && approachBandIndex in wedges.indices -> approachBandIndex
+            else -> null
+        }
+        val show = index != null
+        val pose = if (show) HouseLayout.poseForBand(index!!) else null
         fanProbe.components[TransformComponent::class.java]?.apply {
-            setPosition(Vector3(x, FLOOR_Y + 0.28f, z))
+            if (pose != null) {
+                setPosition(Vector3(pose.x, pose.y + 0.12f, pose.z))
+            }
             setScaleVector(if (show) Vector3(0.12f, 0.12f, 0.12f) else Vector3(0.01f, 0.01f, 0.01f))
         }
     }
@@ -347,13 +391,9 @@ class SoundField {
 
     private fun pitchY(midi: Double): Float = StageMapping.yFromMidi(midi)
 
-    private fun startDeg(): Float = StageMapping.startDeg()
-    private fun stepDeg(): Float = StageMapping.stepDeg()
-
     companion object {
         const val BANDS = StageMapping.BANDS
         const val FAN_SPAN_DEG = StageMapping.FAN_SPAN_DEG
-        val WEDGE_SPAN: Float = (FAN_SPAN_DEG / BANDS) * (PI.toFloat() / 180f)
         const val RADIUS_SCALE = 1.05f
         const val FLOOR_Y = StageMapping.FLOOR_Y
         const val RULER_Z = StageMapping.RULER_Z

@@ -30,7 +30,7 @@ data class InteractionProbe(
         Kind.FAN -> {
             val lo = bandHzLow?.toInt() ?: 0
             val hi = bandHzHigh?.toInt() ?: 0
-            "查看第 ${(bandIndex ?: 0) + 1} 带  $lo–$hi Hz"
+            "查看声音房子第 ${(bandIndex ?: 0) + 1} 带  $lo–$hi Hz"
         }
         Kind.RULER -> buildString {
             val n = noteName ?: "—"
@@ -47,7 +47,7 @@ data class InteractionProbe(
     }
 
     fun practiceText(): String = when (kind) {
-        Kind.FAN -> "点的是频谱扇面上第 ${(bandIndex ?: 0) + 1} 带，可以对照旁边的频谱窗。"
+        Kind.FAN -> "点的是声音房子第 ${(bandIndex ?: 0) + 1} 带（与频谱扇面同一把尺），可以对照旁边的频谱窗。"
         Kind.RULER -> {
             val n = noteName ?: "目标音"
             val c = cents
