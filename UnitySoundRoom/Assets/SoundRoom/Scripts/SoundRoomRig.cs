@@ -1,10 +1,12 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.XR;
 
 /// <summary>
-/// 声之建筑的可玩切片。Unity OpenXR、Full Space。
-/// 编辑器里按住鼠标右键转头，四个声部的左右声跟着变。
-/// 真机头动要等 OpenXR 相机接上后再核，这里用的是当前相机朝向。
+/// OpenXR 全沉浸房间。四个声源是房间里的物体，空间混合由头部相对位置决定。
+/// 没有头显时按住鼠标右键转头。扳机或鼠标点中「再听自己」。
 /// </summary>
 public sealed class SoundRoomRig : MonoBehaviour
 {
@@ -21,13 +23,12 @@ public sealed class SoundRoomRig : MonoBehaviour
     readonly Transform[] markers = new Transform[4];
     int phrase;
     float yaw;
-    string line = "单音。先听参考，再听自己。";
     Coroutine playing;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot()
     {
-        if (FindObjectOfType<SoundRoomRig>() != null) return;
+        if (FindAnyObjectByType<SoundRoomRig>() != null) return;
         new GameObject("声之建筑").AddComponent<SoundRoomRig>();
     }
 
@@ -41,8 +42,17 @@ public sealed class SoundRoomRig : MonoBehaviour
             cam = c.AddComponent<Camera>();
             c.AddComponent<AudioListener>();
         }
+        else if (cam.GetComponent<AudioListener>() == null)
+        {
+            cam.gameObject.AddComponent<AudioListener>();
+        }
 
-        cam.transform.position = new Vector3(0f, 1.5f, 0f);
+        if (!XRSettings.isDeviceActive)
+        {
+            cam.transform.position = new Vector3(0f, 1.5f, 0f);
+            cam.transform.rotation = Quaternion.identity;
+        }
+
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = new Color(0.22f, 0.16f, 0.11f);
 
@@ -54,11 +64,9 @@ public sealed class SoundRoomRig : MonoBehaviour
         lamp.range = 8f;
         lampGo.transform.position = new Vector3(0f, 2.4f, 1.2f);
 
-        var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        floor.name = "地板";
-        floor.transform.position = new Vector3(0f, 0f, 2f);
-        floor.transform.localScale = new Vector3(6f, 0.08f, 6f);
-        floor.GetComponent<Renderer>().material.color = new Color(0.45f, 0.32f, 0.2f);
+        Block("地板", new Vector3(0f, 0f, 2f), new Vector3(6f, 0.08f, 6f), new Color(0.45f, 0.32f, 0.2f), false);
+        Block("左墙", new Vector3(-2.4f, 1.4f, 2f), new Vector3(0.08f, 2.8f, 4f), new Color(0.38f, 0.26f, 0.16f), false);
+        Block("右墙", new Vector3(2.4f, 1.4f, 2f), new Vector3(0.08f, 2.8f, 4f), new Color(0.38f, 0.26f, 0.16f), false);
 
         var clips = new[]
         {
@@ -77,46 +85,89 @@ public sealed class SoundRoomRig : MonoBehaviour
             go.GetComponent<Renderer>().material.color = new Color(0.93f, 0.84f, 0.62f);
             var source = go.AddComponent<AudioSource>();
             source.clip = clips[i];
-            source.spatialBlend = 0f;
+            source.spatialBlend = 1f;
+            source.minDistance = 0.35f;
+            source.maxDistance = 8f;
             source.playOnAwake = false;
             voices[i] = source;
             markers[i] = go.transform;
-
-            var labelGo = new GameObject(Names[i] + "字");
-            labelGo.transform.SetParent(go.transform, false);
-            labelGo.transform.localPosition = new Vector3(0f, 0.9f, 0f);
-            var mesh = labelGo.AddComponent<TextMesh>();
-            mesh.text = Names[i];
-            mesh.characterSize = 0.12f;
-            mesh.anchor = TextAnchor.MiddleCenter;
-            mesh.color = new Color(1f, 0.94f, 0.82f);
+            Label(go.transform, Names[i], new Vector3(0f, 0.9f, 0f));
         }
+
+        Plaque("听参考", new Vector3(-0.55f, 1.05f, 1.15f));
+        Plaque("再听自己", new Vector3(0f, 1.05f, 1.15f));
+        Plaque("下一句", new Vector3(0.55f, 1.05f, 1.15f));
     }
 
     void Update()
     {
         var cam = Camera.main;
         if (cam == null) return;
-        if (Input.GetMouseButton(1))
-            yaw += Input.GetAxis("Mouse X") * 3.2f;
-        cam.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
-        UpdatePans(cam);
+        var mouse = Mouse.current;
+        if (!XRSettings.isDeviceActive && mouse != null && mouse.rightButton.isPressed)
+        {
+            yaw += mouse.delta.ReadValue().x * 0.15f;
+            cam.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        }
+
+        if (MousePressed(out var ray) || (TriggerPressed() && CenterRay(out ray)))
+            Hit(ray);
+
         for (var i = 0; i < markers.Length; i++)
         {
-            if (markers[i] == null) continue;
-            var label = markers[i].GetComponentInChildren<TextMesh>();
+            var label = markers[i] == null ? null : markers[i].GetComponentInChildren<TextMesh>();
             if (label != null)
                 label.transform.rotation = Quaternion.LookRotation(label.transform.position - cam.transform.position);
         }
     }
 
-    void UpdatePans(Camera cam)
+    static bool MousePressed(out Ray ray)
     {
-        for (var i = 0; i < voices.Length; i++)
+        ray = default;
+        var mouse = Mouse.current;
+        var cam = Camera.main;
+        if (mouse == null || cam == null || !mouse.leftButton.wasPressedThisFrame) return false;
+        ray = cam.ScreenPointToRay(mouse.position.ReadValue());
+        return true;
+    }
+
+    static bool TriggerPressed()
+    {
+        foreach (var device in InputSystem.devices)
         {
-            if (voices[i] == null) continue;
-            var to = (voices[i].transform.position - cam.transform.position).normalized;
-            voices[i].panStereo = Mathf.Clamp(Vector3.Dot(cam.transform.right, to), -1f, 1f);
+            if (device is Mouse or Keyboard) continue;
+            var trigger = device.TryGetChildControl<ButtonControl>("trigger");
+            if (trigger != null && trigger.wasPressedThisFrame) return true;
+        }
+        return false;
+    }
+
+    static bool CenterRay(out Ray ray)
+    {
+        var cam = Camera.main;
+        if (cam == null)
+        {
+            ray = default;
+            return false;
+        }
+        ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        return true;
+    }
+
+    void Hit(Ray ray)
+    {
+        if (!Physics.Raycast(ray, out var hit, 8f)) return;
+        switch (hit.transform.name)
+        {
+            case "听参考":
+                Hear(false);
+                break;
+            case "再听自己":
+                Hear(true);
+                break;
+            case "下一句":
+                phrase = (phrase + 1) % 3;
+                break;
         }
     }
 
@@ -130,26 +181,17 @@ public sealed class SoundRoomRig : MonoBehaviour
     {
         for (var i = 0; i < markers.Length; i++)
             markers[i].position = Homes[i];
-
         var off = selfVersion ? OffVoice(phrase) : -1;
         if (off >= 0)
             markers[off].position = Homes[off] + new Vector3(off < 2 ? 1.35f : -1.35f, 0f, 0f);
-
-        line = PhraseName(phrase) + (selfVersion ? "。偏的那个声部离位了。" : "。参考在原位。");
-        var order = PhraseOrder(phrase);
-        for (var step = 0; step < order.Length; step++)
+        foreach (var step in PhraseOrder(phrase))
         {
-            voices[order[step]].Play();
+            voices[step].Play();
             yield return new WaitForSeconds(0.32f);
         }
     }
 
-    static int OffVoice(int index)
-    {
-        if (index == 0) return 0;
-        if (index == 1) return 0;
-        return 3;
-    }
+    static int OffVoice(int index) => index == 2 ? 3 : 0;
 
     static int[] PhraseOrder(int index)
     {
@@ -158,11 +200,40 @@ public sealed class SoundRoomRig : MonoBehaviour
         return new[] { 0, 2, 1, 3 };
     }
 
-    static string PhraseName(int index)
+    static void Block(string name, Vector3 position, Vector3 scale, Color color, bool solid)
     {
-        if (index == 0) return "单音";
-        if (index == 1) return "四音";
-        return "短句";
+        var go = GameObject.CreatePrimitive(solid ? PrimitiveType.Cube : PrimitiveType.Cube);
+        go.name = name;
+        go.transform.position = position;
+        go.transform.localScale = scale;
+        go.GetComponent<Renderer>().material.color = color;
+        if (!solid)
+        {
+            var col = go.GetComponent<Collider>();
+            if (col != null) Destroy(col);
+        }
+    }
+
+    static void Plaque(string name, Vector3 position)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = name;
+        go.transform.position = position;
+        go.transform.localScale = new Vector3(0.42f, 0.12f, 0.04f);
+        go.GetComponent<Renderer>().material.color = new Color(0.62f, 0.45f, 0.28f);
+        Label(go.transform, name + "字", new Vector3(0f, 0.7f, 0f), name);
+    }
+
+    static void Label(Transform parent, string name, Vector3 localPos, string text = null)
+    {
+        var go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = localPos;
+        var mesh = go.AddComponent<TextMesh>();
+        mesh.text = text ?? parent.name;
+        mesh.characterSize = 0.08f;
+        mesh.anchor = TextAnchor.MiddleCenter;
+        mesh.color = new Color(1f, 0.94f, 0.82f);
     }
 
     static AudioClip Tone(float freq, float seconds, bool square, float gain = 0.22f)
@@ -178,7 +249,6 @@ public sealed class SoundRoomRig : MonoBehaviour
             var env = Mathf.Clamp01(t * 20f) * Mathf.Clamp01((seconds - t) * 12f);
             data[i] = s * gain * env;
         }
-
         var clip = AudioClip.Create("tone", n, 1, rate, false);
         clip.SetData(data, 0);
         return clip;
@@ -196,24 +266,8 @@ public sealed class SoundRoomRig : MonoBehaviour
             if (k < rate / 80)
                 data[i] = Mathf.Sin(2f * Mathf.PI * 180f * k / rate) * (1f - k / (rate / 80f)) * 0.4f;
         }
-
         var clip = AudioClip.Create("clicks", n, 1, rate, false);
         clip.SetData(data, 0);
         return clip;
-    }
-
-    void OnGUI()
-    {
-        var title = new GUIStyle(GUI.skin.label) { fontSize = 22 };
-        title.normal.textColor = new Color(1f, 0.93f, 0.8f);
-        GUI.Label(new Rect(24, 16, 720, 36), "声之建筑", title);
-        GUI.Label(new Rect(24, 52, 760, 28), line + "  按住右键转头。");
-        if (GUI.Button(new Rect(24, 88, 140, 44), "听参考")) Hear(false);
-        if (GUI.Button(new Rect(176, 88, 140, 44), "再听自己")) Hear(true);
-        if (GUI.Button(new Rect(328, 88, 140, 44), "下一句"))
-        {
-            phrase = (phrase + 1) % 3;
-            line = PhraseName(phrase) + "。";
-        }
     }
 }
