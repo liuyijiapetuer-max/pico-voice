@@ -198,7 +198,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 50d1481d756df2e4093342229c33de82, type: 3}
   m_Name: PICONeo3ControllerProfile Android
   m_EditorClassIdentifier: 
-  m_enabled: 1
+  m_enabled: 0
   nameUi: PICO Neo3 Touch Controller Profile
   version: 1.0.0
   featureIdInternal: com.unity.openxr.feature.input.PICONeo3touch
@@ -300,6 +300,7 @@ MonoBehaviour:
   m_Name: Android
   m_EditorClassIdentifier: 
   features:
+  - {fileID: 5825753869157883806}
   - {fileID: 3076095350642931023}
   - {fileID: -3174083692306486830}
   - {fileID: 4576032372780286320}
@@ -318,11 +319,25 @@ MonoBehaviour:
   - {fileID: 8761882258577296737}
   - {fileID: -8241598454552230462}
   - {fileID: -3958467342514624496}
+  - {fileID: -2681358105129654559}
+  - {fileID: -6822101884050850231}
+  - {fileID: 6123547694810305592}
+  - {fileID: -3470479677025050846}
   - {fileID: -8049260941466690869}
+  - {fileID: -518287569763235084}
+  - {fileID: 1256619696404471110}
+  - {fileID: -7767611149231369624}
+  - {fileID: 8351909284580003841}
+  - {fileID: -3514518711432062091}
+  - {fileID: 4400764072147184556}
+  - {fileID: -1210531610722559436}
+  - {fileID: 2710737560844418082}
+  - {fileID: -8792995204184610495}
+  - {fileID: -20517619358798005}
   - {fileID: -8657558776950091714}
   - {fileID: -1078842983851022395}
   - {fileID: 3036250614336612238}
-  customLoaderName: 
+  customLoaderName: LoaderForUnitySDK
   m_renderMode: 1
   m_latencyOptimization: 0
   m_autoColorSubmissionMode: 1
@@ -395,7 +410,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_enabled: 1
   nameUi: OpenXR Display Refresh Rate
-  version: 6.1.1
+  version: 6.3.2
   featureIdInternal: com.pico.openxr.feature.refreshrate
   openxrExtensionStrings: XR_FB_display_refresh_rate
   company: PICO
@@ -549,9 +564,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25fd7afe1de6d1545bfb5621a8e3aad5, type: 3}
   m_Name: PassthroughFeature Android
   m_EditorClassIdentifier: 
-  m_enabled: 1
+  m_enabled: 0
   nameUi: OpenXR Passthrough
-  version: 6.1.1
+  version: 6.3.2
   featureIdInternal: com.pico.openxr.feature.passthrough
   openxrExtensionStrings: XR_FB_passthrough
   company: PICO
@@ -619,7 +634,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_enabled: 1
   nameUi: OpenXR Composition Layer Secure Content
-  version: 6.1.1
+  version: 6.3.2
   featureIdInternal: com.pico.openxr.feature.LayerSecureContent
   openxrExtensionStrings: XR_FB_composition_layer_secure_content
   company: PICO
@@ -707,14 +722,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_enabled: 1
   nameUi: PICO XR Support
-  version: 6.1.1
+  version: 6.3.2
   featureIdInternal: com.unity.openxr.feature.pico
   openxrExtensionStrings: XR_PICO_controller_interaction XR_PICO_view_state
   company: PICO
   priority: 0
   targetOpenXRApiVersion: 
   required: 0
-  customRuntimeLoaderName: LoaderForUnitySDK_1_1_0
+  customRuntimeLoaderName: LoaderForUnitySDK
   isPicoSupport: 0
 --- !u!114 &-1078842983851022395
 MonoBehaviour:
@@ -750,7 +765,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6096094d69d82cc40947df806f66ab34, type: 3}
   m_Name: OpenXRCompositionLayersFeature Standalone
   m_EditorClassIdentifier: 
-  m_enabled: 0
+  m_enabled: 1
   nameUi: Composition Layers Support
   version: 1.0.0
   featureIdInternal: com.unity.openxr.feature.compositionlayers
@@ -776,7 +791,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_enabled: 1
   nameUi: PICO Body Tracking
-  version: 6.1.1
+  version: 6.3.2
   featureIdInternal: com.pico.openxr.feature.PICO_BodyTracking
   openxrExtensionStrings: XR_BD_body_tracking XR_PICO_body_tracking2
   company: PICO
@@ -818,7 +833,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db9703b1b47dbc048be32403e18dcd7c, type: 3}
   m_Name: PICOG3ControllerProfile Android
   m_EditorClassIdentifier: 
-  m_enabled: 1
+  m_enabled: 0
   nameUi: PICOG3 Touch Controller Profile
   version: 1.0.0
   featureIdInternal: com.unity.openxr.feature.input.PICOG3touch
@@ -937,7 +952,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_enabled: 1
   nameUi: PICO Facial Simulation
-  version: 6.1.1
+  version: 6.3.2
   featureIdInternal: com.pico.openxr.feature.PICO_FacialSimulation
   openxrExtensionStrings: XR_BD_facial_simulation
   company: PICO
@@ -1277,7 +1292,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_enabled: 1
   nameUi: PICO OpenXR Features
-  version: 6.1.1
+  version: 6.3.2
   featureIdInternal: com.unity.openxr.pico.features
   openxrExtensionStrings: 'XR_FB_composition_layer_alpha_blend XR_FB_triangle_mesh
     XR_KHR_composition_layer_color_scale_bias XR_KHR_composition_layer_cylinder XR_KHR_composition_layer_equirect2
@@ -1353,7 +1368,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_enabled: 1
   nameUi: OpenXR Foveation
-  version: 6.1.1
+  version: 6.3.2
   featureIdInternal: com.pico.openxr.feature.foveation
   openxrExtensionStrings: 'XR_FB_foveation XR_FB_foveation_configuration XR_FB_foveation_vulkan
     XR_META_foveation_eye_tracked XR_META_vulkan_swapchain_create_info XR_FB_swapchain_update_state '
