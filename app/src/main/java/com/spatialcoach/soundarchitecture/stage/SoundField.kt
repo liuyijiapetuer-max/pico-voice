@@ -41,7 +41,14 @@ class SoundField {
 
     private val wedges: List<ModelEntity>
     private val bandMaterials: List<UnlitMaterial>
+    var picked: HouseLayout.Storey? = null
+
     private val solidTextures: Map<HouseLayout.Storey, TextureResource>
+    private val pickedTextures: Map<HouseLayout.Storey, TextureResource> = mapOf(
+        HouseLayout.Storey.FOUNDATION to SolidTextures.color(0xFFFFB15A.toInt()),
+        HouseLayout.Storey.WALL to SolidTextures.color(0xFF7EC8FF.toInt()),
+        HouseLayout.Storey.ROOF to SolidTextures.color(0xFFFF8FB8.toInt()),
+    )
     private val crackedTextures: Map<HouseLayout.Storey, TextureResource>
     private val targetMarker: ModelEntity
     private val currentMarker: ModelEntity
@@ -53,6 +60,9 @@ class SoundField {
     private val fanProbe: ModelEntity
     private val rulerHit: ModelEntity
     private val correctionMarks: List<ModelEntity>
+    private val pickPlates: Map<HouseLayout.Storey, ModelEntity>
+    private val statusMaterial: UnlitMaterial
+    private val statusTextures: Map<HouseLayout.Storey?, TextureResource>
 
     init {
         val boxModel = SoundMeshes.unitBox()
@@ -166,6 +176,62 @@ class SoundField {
             components[TransformComponent::class.java]?.setPosition(Vector3(0f, FLOOR_Y, 0f))
         }
 
+        // 门洞外挡一层，避免一眼只看见模拟器客厅。
+        val backdropMat = UnlitMaterial.create().apply {
+            setBaseColorTexture(SolidTextures.color(0xFF141A24.toInt()))
+        }
+        ModelEntity(boxRes, backdropMat).apply {
+            setName("SaBackdrop")
+            components[TransformComponent::class.java]?.apply {
+                setPosition(Vector3(0f, 1.15f, -HouseLayout.HALF_Z - 0.28f))
+                setScaleVector(Vector3(3.2f, 2.6f, 0.08f))
+            }
+            root.addChild(this)
+        }
+
+        // 牌子立在门洞里、音高尺前面，三块竖着排，字躲开中间那根尺。
+        val plateZ = -1.42f
+        val columnX = -0.16f
+        statusTextures = mapOf(
+            null to SolidTextures.label("点一块\n点中的那一层会变色鼓出来", 0xFF141A24.toInt(), 0xFFFFFFFF.toInt()),
+            HouseLayout.Storey.FOUNDATION to SolidTextures.label("你点的是地板\n橙色低音鼓出来了", 0xFFFFB15A.toInt()),
+            HouseLayout.Storey.WALL to SolidTextures.label("你点的是墙\n蓝色中音鼓出来了", 0xFF7EC8FF.toInt()),
+            HouseLayout.Storey.ROOF to SolidTextures.label("你点的是屋顶\n粉色高音鼓出来了", 0xFFFF8FB8.toInt()),
+        )
+        statusMaterial = UnlitMaterial.create().apply {
+            setBaseColorTexture(statusTextures.getValue(null))
+            setCullingMode(MaterialCullingMode.NONE)
+        }
+        ModelEntity(boxRes, statusMaterial).apply {
+            setName("SaPickStatus")
+            components[TransformComponent::class.java]?.apply {
+                setPosition(Vector3(columnX, 1.72f, plateZ))
+                setScaleVector(Vector3(0.68f, 0.30f, 0.04f))
+            }
+            root.addChild(this)
+        }
+        val plateSpecs = listOf(
+            HouseLayout.Storey.FOUNDATION to ("地板 · 低音" to 0xFFFFB15A.toInt()),
+            HouseLayout.Storey.WALL to ("墙 · 中音" to 0xFF7EC8FF.toInt()),
+            HouseLayout.Storey.ROOF to ("屋顶 · 高音" to 0xFFFF8FB8.toInt()),
+        )
+        val plateY = listOf(0.38f, 0.86f, 1.32f)
+        pickPlates = plateSpecs.mapIndexed { index, (storey, spec) ->
+            val (title, color) = spec
+            val mat = UnlitMaterial.create().apply {
+                setBaseColorTexture(SolidTextures.label(title, color))
+                setCullingMode(MaterialCullingMode.NONE)
+            }
+            storey to ModelEntity(boxRes, mat).apply {
+                setName("SaPick_${storey.name}")
+                components[TransformComponent::class.java]?.apply {
+                    setPosition(Vector3(columnX, plateY[index], plateZ))
+                    setScaleVector(Vector3(0.64f, 0.40f, 0.05f))
+                }
+                root.addChild(this)
+            }
+        }.toMap()
+
         val probeMat = UnlitMaterial.create(BlendingMode.TRANSPARENT).apply {
             setBaseColorTexture(SolidTextures.color(0xCCF3D5A0.toInt()))
             setCullingMode(MaterialCullingMode.NONE)
@@ -247,6 +313,7 @@ class SoundField {
     ) {
         val grow = dynamicsScale(frame.dbfs)
         updateWedges(frame, mode, grow)
+        refreshPickPlates()
         updatePitch(frame, probe, following)
         updateProbeMarker(probe, following)
         updateFanProbe(probe, approachBandIndex)
@@ -282,10 +349,25 @@ class SoundField {
      */
     fun applyDefectWall(state: HouseLayout.DefectWallState) {
         val flagged = if (!state.available || state.claimFixed) emptySet() else state.bandIndices
+        val chosen = picked
         for (i in wedges.indices) {
             val storey = HouseLayout.storeyForBand(i)
-            val texture = if (i in flagged) crackedTextures.getValue(storey) else solidTextures.getValue(storey)
+            val texture = when {
+                chosen != null && storey == chosen -> pickedTextures.getValue(storey)
+                i in flagged -> crackedTextures.getValue(storey)
+                else -> solidTextures.getValue(storey)
+            }
             bandMaterials[i].setBaseColorTexture(texture)
+        }
+    }
+
+    private fun refreshPickPlates() {
+        statusMaterial.setBaseColorTexture(statusTextures.getValue(picked))
+        for ((storey, entity) in pickPlates) {
+            val chosen = picked == storey
+            entity.components[TransformComponent::class.java]?.setScaleVector(
+                if (chosen) Vector3(0.76f, 0.50f, 0.08f) else Vector3(0.64f, 0.40f, 0.05f),
+            )
         }
     }
 
@@ -295,15 +377,41 @@ class SoundField {
      */
     private fun updateWedges(frame: AnalysisFrame, mode: ViewMode, grow: Float) {
         val spectrum = frame.spectrum
-        val showSpectrum = mode == ViewMode.PROFESSIONAL
+        val chosen = picked
+        val active = if (chosen != null) chosen else storeyForPitch(frame.pitchHz)
         for (i in wedges.indices) {
             val energy = if (spectrum.isEmpty()) 0f else bandEnergy(spectrum, frame.spectrumHzPerBin, i)
             val pose = HouseLayout.poseForBand(i)
-            val scale = HouseLayout.energyScale(pose, energy, grow, showSpectrum)
+            val speaking = pose.storey == active
+            val scale = HouseLayout.energyScale(pose, energy, if (speaking) grow else grow * 0.25f, true)
+            var sx = scale.first
+            var sy = scale.second
+            var sz = scale.third
+            if (chosen != null && pose.storey == chosen) {
+                sx *= 1.45f
+                sy *= 1.45f
+                sz *= 1.45f
+            } else if (speaking) {
+                val extra = if (mode == ViewMode.PROFESSIONAL) 0.1f else 0.07f
+                when (pose.thicknessAxis) {
+                    HouseLayout.ThicknessAxis.X -> sx += extra
+                    HouseLayout.ThicknessAxis.Y -> sy += extra
+                    HouseLayout.ThicknessAxis.Z -> sz += extra
+                }
+            }
             wedges[i].components[TransformComponent::class.java]?.apply {
                 setPosition(Vector3(pose.x, pose.y, pose.z))
-                setScaleVector(Vector3(scale.first, scale.second, scale.third))
+                setScaleVector(Vector3(sx, sy, sz))
             }
+        }
+    }
+
+    private fun storeyForPitch(hz: Double?): HouseLayout.Storey? {
+        if (hz == null || hz < 40.0) return null
+        return when {
+            hz < HouseLayout.FOUNDATION_MID_HZ -> HouseLayout.Storey.FOUNDATION
+            hz < HouseLayout.ROOF_MID_HZ -> HouseLayout.Storey.WALL
+            else -> HouseLayout.Storey.ROOF
         }
     }
 
@@ -377,7 +485,7 @@ class SoundField {
     fun overlayEntity(memberId: String): Entity? = overlay.entityFor(memberId)
 
     private fun enableInteraction() {
-        val targets = wedges + ticks + listOf(ruler, rulerHit, targetMarker, currentMarker, errorStem, probeMarker)
+        val targets = wedges + ticks + pickPlates.values + listOf(ruler, rulerHit, targetMarker, currentMarker, errorStem, probeMarker)
         for (entity in targets) {
             entity.components[InteractableComponent::class.java] = InteractableComponent()
             entity.components[HoverEffectComponent::class.java] = HoverEffectComponent()

@@ -21,6 +21,12 @@ stability/applog-*.txt
 
 # Unity 参赛工程生成目录，不入库
 UnitySoundRoom/Library/
+UnitySoundRoom/Build/
+
+# 设备截图与中断轮次，不进公开仓库
+.tmp-ui/
+stability/aborted-*/
+reports/m2-ee1ab40-emulator-20261117-0028/logs/
 UnitySoundRoom/Temp/
 UnitySoundRoom/Logs/
 UnitySoundRoom/obj/

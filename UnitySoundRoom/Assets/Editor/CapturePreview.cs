@@ -6,12 +6,14 @@ using UnityEngine;
 public static class CapturePreview
 {
     const string ScenePath = "Assets/Scenes/SampleScene.unity";
-    const string OutPath = @"D:\pico\soundroom-usable.png";
+    const string OutPath = "Build/soundroom-usable.png";
     const string Flag = "SoundRoom.CapturePreview";
 
     [MenuItem("声之建筑/截图预览")]
     public static void Run()
     {
+        var full = Path.GetFullPath(Path.Combine(Application.dataPath, "..", OutPath));
+        SessionState.SetString(Flag + ".path", full);
         SessionState.SetBool(Flag, true);
         if (EditorApplication.isPlaying)
             EditorApplication.isPlaying = false;
@@ -32,7 +34,7 @@ public static class CapturePreview
         if (!SessionState.GetBool(Flag, false)) return;
         SessionState.SetBool(Flag, false);
         var host = new GameObject("CapturePreviewHost");
-        host.AddComponent<CapturePreviewRunner>().Begin(OutPath);
+        host.AddComponent<CapturePreviewRunner>().Begin(SessionState.GetString(Flag + ".path", ""));
     }
 }
 

@@ -9,7 +9,7 @@ using UnityEngine.XR.OpenXR.Features;
 
 public static class ContestBuild
 {
-    const string ApkPath = @"D:\pico\builds\soundroom.apk";
+    const string ApkPath = "Build/soundroom.apk";
     const string ScenePath = "Assets/Scenes/SampleScene.unity";
 
     [MenuItem("声之建筑/打 Android APK")]
@@ -23,7 +23,8 @@ public static class ContestBuild
                 System.Threading.Thread.Sleep(50);
         }
 
-        Directory.CreateDirectory(Path.GetDirectoryName(ApkPath));
+        var apkPath = Path.GetFullPath(Path.Combine(Application.dataPath, "..", ApkPath));
+        Directory.CreateDirectory(Path.GetDirectoryName(apkPath));
         EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
         EditorUserBuildSettings.buildAppBundle = false;
         FixOpenXrForAndroid();
@@ -35,14 +36,39 @@ public static class ContestBuild
         var options = new BuildPlayerOptions
         {
             scenes = new[] { ScenePath },
-            locationPathName = ApkPath,
+            locationPathName = apkPath,
             target = BuildTarget.Android,
             options = BuildOptions.None
         };
         var report = BuildPipeline.BuildPlayer(options);
-        Debug.Log("ContestBuild result=" + report.summary.result + " size=" + report.summary.totalSize + " path=" + ApkPath);
+        Debug.Log("ContestBuild result=" + report.summary.result + " size=" + report.summary.totalSize + " path=" + apkPath);
         if (report.summary.result != BuildResult.Succeeded)
             throw new Exception("Android build failed: " + report.summary.result);
+        WriteIdentity(apkPath, report.summary.totalSize);
+    }
+
+    static void WriteIdentity(string apkPath, ulong size)
+    {
+        string sha;
+        using (var stream = File.OpenRead(apkPath))
+        using (var hash = System.Security.Cryptography.SHA256.Create())
+        {
+            var bytes = hash.ComputeHash(stream);
+            sha = BitConverter.ToString(bytes).Replace("-", "");
+        }
+        var record = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "reports", "unity-contest-package-identity.md"));
+        Directory.CreateDirectory(Path.GetDirectoryName(record));
+        var text =
+            "# 声之建筑参赛包身份\n\n" +
+            "- 文件：" + apkPath + "\n" +
+            "- 字节数：" + size + "\n" +
+            "- SHA256：" + sha + "\n" +
+            "- 打包时间：" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "\n" +
+            "- 应用名：声之建筑\n" +
+            "- 包名：com.spatialcoach.soundarchitecture.unity\n" +
+            "- 目标设备：PICO，Android，OpenXR Full Space\n";
+        File.WriteAllText(record, text);
+        Debug.Log("ContestBuild identity " + record + " " + sha);
     }
 
     static void EnableCompositionLayers(BuildTargetGroup group)

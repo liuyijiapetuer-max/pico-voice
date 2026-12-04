@@ -1,6 +1,9 @@
 package com.spatialcoach.soundarchitecture.stage
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Typeface
 import com.pico.spatial.core.ecs.resource.TextureResource
 
 /** 纯色贴图。Unlit 材质用，避免再乘一层环境光。 */
@@ -44,6 +47,34 @@ object SolidTextures {
             y += 1
         }
         val bitmap = Bitmap.createBitmap(pixels, size, size, Bitmap.Config.ARGB_8888)
+        return TextureResource.create(bitmap)
+    }
+
+    /** 场景里的牌子。二维界面会被空间画面盖住，名字必须画在这块贴图上。 */
+    fun label(text: String, background: Int, foreground: Int = 0xFF141A24.toInt()): TextureResource {
+        val width = 640
+        val height = 240
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(background)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = foreground
+            textAlign = Paint.Align.CENTER
+            typeface = Typeface.DEFAULT_BOLD
+        }
+        val lines = text.split('\n')
+        var size = 92f
+        paint.textSize = size
+        while (lines.any { paint.measureText(it) > width - 48 } && size > 36f) {
+            size -= 4f
+            paint.textSize = size
+        }
+        val lineHeight = paint.fontSpacing
+        var baseline = height / 2f - lineHeight * (lines.size - 1) / 2f - (paint.descent() + paint.ascent()) / 2f
+        for (line in lines) {
+            canvas.drawText(line, width / 2f, baseline, paint)
+            baseline += lineHeight
+        }
         return TextureResource.create(bitmap)
     }
 }

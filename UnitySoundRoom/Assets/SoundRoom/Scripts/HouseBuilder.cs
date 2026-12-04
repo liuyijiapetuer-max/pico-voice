@@ -1,0 +1,172 @@
+using UnityEngine;
+
+/// <summary>
+/// 房子挂在 XR Origin 下。地面 y = 0 是玩家脚下，不是世界原点。
+/// 近侧留门洞和门框，人站在里面能看出自己在房间里。
+/// 雾关掉：构件用的是不受雾影响的 Unlit。
+/// </summary>
+public static class HouseBuilder
+{
+    public static readonly Color Stone = new Color(0.42f, 0.48f, 0.56f);
+    public static readonly Color StoneDark = new Color(0.16f, 0.19f, 0.26f);
+    public static readonly Color[] VoiceColors =
+    {
+        new Color(0.45f, 0.78f, 1f),
+        new Color(1f, 0.68f, 0.32f),
+        new Color(0.45f, 0.9f, 0.62f),
+        new Color(1f, 0.5f, 0.74f)
+    };
+
+    public static Transform Build()
+    {
+        var room = new GameObject("房子").transform;
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+        RenderSettings.ambientLight = new Color(0.18f, 0.2f, 0.26f);
+        RenderSettings.fog = false;
+
+        Slab(room, "地面", new Vector3(0f, 0f, 2.7f), new Vector3(4.4f, 0.08f, 3.6f), StoneDark, false);
+        Slab(room, "后墙", new Vector3(0f, 1.45f, 4.35f), new Vector3(4.2f, 2.9f, 0.12f), new Color(0.22f, 0.26f, 0.34f), true);
+        Slab(room, "左壁", new Vector3(-2.05f, 1.45f, 2.8f), new Vector3(0.1f, 2.9f, 3.1f), new Color(0.2f, 0.24f, 0.31f), true);
+        Slab(room, "右壁", new Vector3(2.05f, 1.45f, 2.8f), new Vector3(0.1f, 2.9f, 3.1f), new Color(0.2f, 0.24f, 0.31f), true);
+        Slab(room, "门左框", new Vector3(-1.2f, 1.35f, 0.95f), new Vector3(0.22f, 2.7f, 0.16f), new Color(0.28f, 0.32f, 0.4f), true);
+        Slab(room, "门右框", new Vector3(1.2f, 1.35f, 0.95f), new Vector3(0.22f, 2.7f, 0.16f), new Color(0.28f, 0.32f, 0.4f), true);
+        Slab(room, "门楣", new Vector3(0f, 2.62f, 0.95f), new Vector3(2.62f, 0.22f, 0.16f), new Color(0.28f, 0.32f, 0.4f), true);
+        Slab(room, "墙下层", new Vector3(-1.55f, 0.72f, 3.15f), new Vector3(0.18f, 0.42f, 1.5f), Stone, true);
+        Slab(room, "墙上层", new Vector3(-1.55f, 2.05f, 3.15f), new Vector3(0.18f, 0.42f, 1.5f), Stone, true);
+        for (var i = 0; i < 4; i++)
+        {
+            if (i == 1) continue;
+            var x = -0.35f + i * 0.7f;
+            Slab(room, "静柱" + i, new Vector3(x, 0.95f, 3.75f), new Vector3(0.16f, 1.9f, 0.16f), Stone, true);
+        }
+
+        var sunGo = new GameObject("主光");
+        sunGo.transform.SetParent(room, false);
+        var sun = sunGo.AddComponent<Light>();
+        sun.type = LightType.Directional;
+        sun.color = new Color(0.9f, 0.94f, 1f);
+        sun.intensity = 0.75f;
+        sun.shadows = LightShadows.None;
+        sunGo.transform.localRotation = Quaternion.Euler(50f, -24f, 0f);
+        return room;
+    }
+
+    public static void AttachToOrigin(Transform room, Transform origin)
+    {
+        if (room == null || origin == null || room.parent == origin) return;
+        room.SetParent(origin, true);
+    }
+
+    public static Transform FindOrigin(Camera cam)
+    {
+        if (cam == null) return null;
+        var t = cam.transform;
+        while (t != null)
+        {
+            var n = t.name;
+            if (n.Contains("XR Origin") || n.Contains("XROrigin"))
+                return t;
+            t = t.parent;
+        }
+        return cam.transform.root;
+    }
+
+    /// <summary>眼睛在房子坐标 (0, 1.6, 0)，地面在脚下 y = 0，视线朝房子的 +Z。</summary>
+    public static void AlignToEyes(Transform room, Camera cam)
+    {
+        if (room == null || cam == null) return;
+        var flat = cam.transform.forward;
+        flat.y = 0f;
+        if (flat.sqrMagnitude < 0.001f) flat = Vector3.forward;
+        flat.Normalize();
+        var worldRot = Quaternion.LookRotation(flat, Vector3.up);
+        var worldPos = cam.transform.position - worldRot * new Vector3(0f, 1.6f, 0f);
+        var parent = room.parent;
+        room.SetParent(null, true);
+        room.SetPositionAndRotation(worldPos, worldRot);
+        if (parent != null) room.SetParent(parent, true);
+    }
+
+    public static MemberView MakeMember(
+        Transform room,
+        MemberKind kind,
+        string name,
+        string fault,
+        Vector3 home,
+        Vector3 scale,
+        Vector3 away,
+        Quaternion homeRot,
+        Quaternion awayRot)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = name;
+        go.transform.SetParent(room, false);
+        go.transform.localPosition = home;
+        go.transform.localRotation = homeRot;
+        go.transform.localScale = scale;
+        var shell = go.GetComponent<Renderer>();
+        RoomMaterial.Paint(shell, Stone);
+        var collider = go.GetComponent<Collider>();
+        if (collider != null) Object.Destroy(collider);
+
+        var src = go.AddComponent<AudioSource>();
+        var lampGo = new GameObject("灯");
+        lampGo.transform.SetParent(go.transform, false);
+        var lamp = lampGo.AddComponent<Light>();
+        lamp.type = LightType.Point;
+        lamp.color = VoiceColors[(int)kind];
+        lamp.range = 2.8f;
+        lamp.intensity = 0.3f;
+        lamp.shadows = LightShadows.None;
+
+        var member = new MemberView
+        {
+            Kind = kind,
+            Name = name,
+            Fault = fault,
+            Root = go.transform,
+            Home = home,
+            Away = away,
+            HomeRot = homeRot,
+            AwayRot = awayRot,
+            Source = src,
+            Shell = shell,
+            Lamp = lamp,
+            Label = null,
+            Out = false,
+            Block = new MaterialPropertyBlock()
+        };
+        AudioBank.Bind(member);
+        return member;
+    }
+
+    public static bool Occluded(Vector3 from, Vector3 to)
+    {
+        var delta = to - from;
+        var dist = delta.magnitude;
+        if (dist < 0.2f) return false;
+        var hits = Physics.RaycastAll(from, delta / dist, dist - 0.12f);
+        for (var i = 0; i < hits.Length; i++)
+        {
+            var n = hits[i].collider != null ? hits[i].collider.name : "";
+            if (n.Contains("墙") || n.Contains("壁") || n.Contains("门") || n.Contains("柱"))
+                return true;
+        }
+        return false;
+    }
+
+    static void Slab(Transform room, string name, Vector3 local, Vector3 scale, Color color, bool occluder)
+    {
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = name;
+        go.transform.SetParent(room, false);
+        go.transform.localPosition = local;
+        go.transform.localScale = scale;
+        RoomMaterial.Paint(go.GetComponent<Renderer>(), color);
+        if (!occluder)
+        {
+            var collider = go.GetComponent<Collider>();
+            if (collider != null) Object.Destroy(collider);
+        }
+    }
+}

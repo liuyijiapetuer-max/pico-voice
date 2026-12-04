@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -30,11 +32,9 @@ import com.pico.spatial.ui.foundation.dsl.unregisterSystem
 import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
 import com.spatialcoach.soundarchitecture.audio.AnalysisBus
 import com.spatialcoach.soundarchitecture.audio.CorrectionClipPlayer
-import com.spatialcoach.soundarchitecture.audio.CorrectionModeGate
-import com.spatialcoach.soundarchitecture.audio.CorrectionText
 import com.spatialcoach.soundarchitecture.audio.EvaluationPolicy
-import com.spatialcoach.soundarchitecture.audio.HouseLayout
 import com.spatialcoach.soundarchitecture.audio.FileDemoPlayer
+import com.spatialcoach.soundarchitecture.audio.HouseLayout
 import com.spatialcoach.soundarchitecture.audio.OVERLAY_SPATIAL_NOTE
 import com.spatialcoach.soundarchitecture.audio.SpatialClipPlayer
 import com.spatialcoach.soundarchitecture.audio.LiveCaptureRequest
@@ -64,6 +64,7 @@ fun StageContent() {
     val navigator = LocalSpatialNavigator.current
     var ready by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var openAnalysis by remember { mutableStateOf(false) }
     val player = remember {
         FileDemoPlayer(context) { frame ->
             AnalysisBus.publish(frame)
@@ -282,12 +283,12 @@ fun StageContent() {
         }
     }
 
-    // 副窗必须错开打开，后一扇才能锚到前一扇，否则会叠在一起。
-    LaunchedEffect(Unit) {
-        delay(1500)
+    // 分析窗不自动铺开，否则舞台被仪表挡住。需要时再错开打开。
+    LaunchedEffect(openAnalysis) {
+        if (!openAnalysis) return@LaunchedEffect
         for (id in WorkspaceWindows.AUX) {
             runCatching { navigator.openWindowContainer(id) }
-            delay(900)
+            delay(700)
         }
     }
 
@@ -327,7 +328,8 @@ fun StageContent() {
                                 val name = entity.getName() ?: return@any false
                                 StageMapping.isFanEntity(name) ||
                                     StageMapping.isRulerEntity(name) ||
-                                    StageMapping.isOverlayEntity(name)
+                                    StageMapping.isOverlayEntity(name) ||
+                                    name.startsWith("SaPick_")
                             },
                         ) { infos ->
                             val hit = infos.lastOrNull { it.targetedEntity != null } ?: infos.lastOrNull()
@@ -339,6 +341,18 @@ fun StageContent() {
                             if (name.isNullOrEmpty()) {
                                 if (hit.isUpEvent() || !hit.pressed) AnalysisBus.clearFollow()
                                 return@detectSpatialPointerEvent false
+                            }
+                            if (name.startsWith("SaPick_") && hit.isUpEvent()) {
+                                val storey = when (name.removePrefix("SaPick_")) {
+                                    "FOUNDATION" -> HouseLayout.Storey.FOUNDATION
+                                    "WALL" -> HouseLayout.Storey.WALL
+                                    "ROOF" -> HouseLayout.Storey.ROOF
+                                    else -> null
+                                }
+                                if (storey != null) {
+                                    field.picked = if (field.picked == storey) null else storey
+                                }
+                                return@detectSpatialPointerEvent true
                             }
                             val pressed = hit.pressed && !hit.isUpEvent()
                             val result = StageInteraction.onHit(
@@ -361,34 +375,116 @@ fun StageContent() {
                 content.addEntity(field.root)
                 content.addEntity(field.floorEntity)
             }
-            StageHud(Modifier.align(Alignment.BottomCenter))
+            LayerPicker(
+                field = field,
+                modifier = Modifier.align(Alignment.Center).padding(horizontal = 28.dp),
+            )
         }
     }
 }
 
 @Composable
-private fun StageHud(modifier: Modifier = Modifier) {
+private fun LayerPicker(field: SoundField, modifier: Modifier = Modifier) {
+    var picked by remember { mutableStateOf<HouseLayout.Storey?>(null) }
+    val line = when (picked) {
+        HouseLayout.Storey.FOUNDATION -> "你点的是地板。橙色的是低音，这一层鼓出来了。"
+        HouseLayout.Storey.WALL -> "你点的是墙。蓝色的是中音，这一层鼓出来了。"
+        HouseLayout.Storey.ROOF -> "你点的是屋顶。粉色的是高音，这一层鼓出来了。"
+        null -> "点一块。点中的那一层会变色，并鼓出来。"
+    }
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            line,
+            color = Color.White,
+            fontSize = 20.sp,
+            modifier = Modifier
+                .background(Color(0xF0141A24))
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+        )
+        LayerButton("地板 · 低音", picked == HouseLayout.Storey.FOUNDATION, Color(0xFFFFB15A)) {
+            picked = toggle(picked, HouseLayout.Storey.FOUNDATION)
+            field.picked = picked
+        }
+        LayerButton("墙 · 中音", picked == HouseLayout.Storey.WALL, Color(0xFF7EC8FF)) {
+            picked = toggle(picked, HouseLayout.Storey.WALL)
+            field.picked = picked
+        }
+        LayerButton("屋顶 · 高音", picked == HouseLayout.Storey.ROOF, Color(0xFFFF8FB8)) {
+            picked = toggle(picked, HouseLayout.Storey.ROOF)
+            field.picked = picked
+        }
+    }
+}
+
+private fun toggle(current: HouseLayout.Storey?, next: HouseLayout.Storey): HouseLayout.Storey? =
+    if (current == next) null else next
+
+@Composable
+private fun LayerButton(label: String, on: Boolean, onColor: Color, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .padding(top = 10.dp)
+            .fillMaxWidth()
+            .height(76.dp)
+            .background(if (on) onColor else Color(0xFF243044))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, color = if (on) Color(0xFF141A24) else Color.White, fontSize = 26.sp)
+    }
+}
+
+@Composable
+private fun PurposeCard(modifier: Modifier = Modifier) {
+    val frame = AnalysisBus.frame
+    val hz = frame.pitchHz
+    val where = when {
+        hz == null || hz < 40.0 -> "听着。哪一层在动，这一声就在哪一层。"
+        hz < HouseLayout.FOUNDATION_MID_HZ -> "这一声偏低，落在地板上。地板会鼓起来。"
+        hz < HouseLayout.ROOF_MID_HZ -> "这一声在中间，落在墙上。墙会鼓起来。"
+        else -> "这一声偏高，落在屋顶上。屋顶会鼓起来。"
+    }
+    val cents = frame.cents
+    val aim = when {
+        cents == null -> "中间的绿点是音准。偏高往右，偏低往左。"
+        cents > 20.0 -> "现在偏高，绿点在右边。声音放低一点，它回到中间。"
+        cents < -20.0 -> "现在偏低，绿点在左边。声音抬高一点，它回到中间。"
+        else -> "绿点靠近中间，这一声是稳的。"
+    }
+    Column(
+        modifier
+            .background(Color(0xF0141A24))
+            .padding(horizontal = 18.dp, vertical = 12.dp),
+    ) {
+        Text("看这一声落在房子的哪一层", color = WindowTheme.Champagne, fontSize = 20.sp)
+        Text(where, color = Color.White, fontSize = 16.sp, modifier = Modifier.padding(top = 4.dp))
+        Text(aim, color = WindowTheme.AmberDim, fontSize = 15.sp, modifier = Modifier.padding(top = 2.dp))
+    }
+}
+
+@Composable
+private fun StageHud(modifier: Modifier = Modifier, onOpenAnalysis: () -> Unit) {
     val mode = AnalysisBus.mode
     val frame = AnalysisBus.frame
     val playing = AnalysisBus.playing
     val selected = AnalysisBus.overlayScene.selected
     Column(
         modifier
-            .padding(20.dp)
-            .background(Color(0xCC0B0E14))
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(16.dp)
+            .background(Color(0xE60B0E14))
+            .padding(horizontal = 18.dp, vertical = 14.dp),
     ) {
-        Text("声之建筑", color = WindowTheme.Champagne, fontSize = 16.sp)
+        Text("声之建筑", color = WindowTheme.Champagne, fontSize = 22.sp)
         Text(
-            AnalysisBus.inputBanner,
-            color = WindowTheme.Champagne,
-            fontSize = 13.sp,
-            modifier = Modifier.padding(top = 2.dp),
+            "低频是地，中频是墙，高频是顶。",
+            color = Color.White,
+            fontSize = 16.sp,
+            modifier = Modifier.padding(top = 4.dp),
         )
         if (selected != null) {
             val readout = SpatialOverlay.selectionReadout(AnalysisBus.overlayScene)
             if (readout != null) {
-                Text(readout, color = WindowTheme.CyanGlass, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
+                Text(readout, color = WindowTheme.CyanGlass, fontSize = 15.sp, modifier = Modifier.padding(top = 8.dp))
             }
         } else {
             val cents = frame.cents
@@ -398,43 +494,9 @@ private fun StageHud(modifier: Modifier = Modifier) {
             } else {
                 AnalysisBus.practiceCue.sentence
             }
-            Text(liveReadout, color = WindowTheme.AmberDim, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
+            Text(liveReadout, color = WindowTheme.AmberDim, fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))
         }
-        val probe = AnalysisBus.probe
-        if (probe != null && probe.kind != com.spatialcoach.soundarchitecture.audio.InteractionProbe.Kind.OVERLAY) {
-            Text(
-                probe.readout(mode),
-                color = WindowTheme.Champagne,
-                fontSize = 13.sp,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-            if (AnalysisBus.followingHand) {
-                Text("标记正在跟手，松开后回到当前音高。这是查看，不是修音。手势尚未通过稳定性测试。", color = WindowTheme.Ink, fontSize = 11.sp)
-            }
-        }
-        val fanStatus = AnalysisBus.fanBandListenStatus
-        if (fanStatus.isNotBlank()) {
-            Text(fanStatus, color = WindowTheme.Ink, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp))
-        }
-        Text(
-            HouseLayout.HOUSE_NOTE,
-            color = WindowTheme.Ink,
-            fontSize = 11.sp,
-            modifier = Modifier.padding(top = 4.dp),
-        )
-        Text(
-            AnalysisBus.defectWallStatus,
-            color = WindowTheme.Ink,
-            fontSize = 11.sp,
-            modifier = Modifier.padding(top = 2.dp),
-        )
-        Text(
-            AnalysisBus.approachStatus,
-            color = WindowTheme.Ink,
-            fontSize = 11.sp,
-            modifier = Modifier.padding(top = 2.dp),
-        )
-        Row(Modifier.padding(top = 8.dp)) {
+        Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             ModeToggle(color = WindowTheme.Champagne)
         }
         Text(
@@ -465,35 +527,20 @@ private fun StageHud(modifier: Modifier = Modifier) {
             )
         }
         Text(
-            "${if (AnalysisBus.liveCapture.isRecording) "正在采集" else if (playing) "正在回放" else "已暂停"}  ·  ${AnalysisBus.currentInputLabel}  ·  ${AnalysisBus.currentDeviceNote}",
+            if (playing) "正在回放这一句" else "已暂停",
             color = WindowTheme.Ink,
-            fontSize = 11.sp,
+            fontSize = 13.sp,
             modifier = Modifier.padding(top = 6.dp),
         )
-        Text(EvaluationPolicy.UNANCHORED_PLACEMENT, color = WindowTheme.Ink, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp))
-        Text(EvaluationPolicy.RAY_DEFAULT, color = WindowTheme.Ink, fontSize = 11.sp, modifier = Modifier.padding(top = 2.dp))
-        if (CorrectionModeGate.correctionVisible(mode) && AnalysisBus.correctionSession != null) {
-            Text(
-                AnalysisBus.correctionStatus,
-                color = WindowTheme.Champagne,
-                fontSize = 11.sp,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-            Text(
-                CorrectionText.DRAG_IS_VIEW_ONLY + " " + CorrectionText.NOT_PERFORMANCE,
-                color = WindowTheme.Ink,
-                fontSize = 11.sp,
-                modifier = Modifier.padding(top = 2.dp),
-            )
-        }
-        if (AnalysisBus.demoPausedForPractice) {
-            Text(
-                "演示回放已暂停，可用第三窗「恢复舞台演示回放」。${AnalysisBus.REVIEW_NOTE}",
-                color = WindowTheme.Ink,
-                fontSize = 11.sp,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-        }
+        Text(
+            "打开分析窗",
+            color = WindowTheme.CyanGlass,
+            fontSize = 15.sp,
+            modifier = Modifier
+                .padding(top = 6.dp)
+                .clickable(onClick = onOpenAnalysis)
+                .padding(vertical = 4.dp),
+        )
     }
 }
 
