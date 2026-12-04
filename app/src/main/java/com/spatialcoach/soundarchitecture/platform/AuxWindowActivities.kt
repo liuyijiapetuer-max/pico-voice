@@ -10,3 +10,6 @@ class DynamicsWindowActivity : SpatialStubActivity()
 
 /** 练习提示窗宿主。 */
 class CoachWindowActivity : SpatialStubActivity()
+
+/** 一句话提示窗宿主。名字由这个窗口排版。 */
+class CueWindowActivity : SpatialStubActivity()

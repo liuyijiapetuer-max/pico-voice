@@ -14,6 +14,7 @@ import com.spatialcoach.soundarchitecture.audio.OverlayRole
 import com.spatialcoach.soundarchitecture.audio.OverlayScene
 import com.spatialcoach.soundarchitecture.audio.OverlayStyle
 import com.spatialcoach.soundarchitecture.audio.SpatialOverlay
+import kotlinx.coroutines.yield
 
 /**
  * 参考白线框与实际青色实体的空间叠合。偏差用香槟金提示。
@@ -23,11 +24,14 @@ class OverlayTrack(parent: Entity) {
 
     val root: Entity = Entity().apply { setName(SpatialOverlay.ROOT_NAME) }
 
-    private val slots: List<Slot>
-    private val grid: List<ModelEntity>
+    private lateinit var slots: List<Slot>
+    private lateinit var grid: List<ModelEntity>
 
     init {
         parent.addChild(root)
+    }
+
+    private suspend fun build() {
         val boxModel = SoundMeshes.unitBox()
         val rodModel = SoundMeshes.unitRod()
         val boxRes = MeshResource.createWithMeshModel(
@@ -40,8 +44,9 @@ class OverlayTrack(parent: Entity) {
             bounds = SoundMeshes.boundsOf(rodModel.positions),
             name = "SaOverlayRod",
         )
-        slots = (0 until POOL).map { index ->
-            Slot(
+        val built = ArrayList<Slot>(POOL)
+        for (index in 0 until POOL) {
+            built += Slot(
                 solid = model(boxRes, CYAN_GLASS, "SaOverlaySlotSolid_$index"),
                 wire = model(boxRes, WIRE_WHITE, "SaOverlaySlotWire_$index"),
                 dashA = model(boxRes, DASH_CYAN, "SaOverlaySlotDashA_$index"),
@@ -50,16 +55,16 @@ class OverlayTrack(parent: Entity) {
                 gap = model(boxRes, CHAMPAGNE, "SaOverlaySlotGap_$index"),
                 stem = model(rodRes, CHAMPAGNE, "SaOverlaySlotStem_$index"),
             )
+            if (index % 2 == 1) yield()
         }
-        val gridMatRod = rodRes
+        slots = built
         grid = (0..4).map { i ->
-            model(gridMatRod, GRID, "SaOverlayGrid_$i").also { entity ->
+            model(rodRes, GRID, "SaOverlayGrid_$i").also { entity ->
                 val x = -SpatialOverlay.DEFAULT_WIDTH_M / 2f + i * SpatialOverlay.DEFAULT_WIDTH_M / 4f
                 entity.components[TransformComponent::class.java]?.apply {
                     setPosition(Vector3(x, StageY, SpatialOverlay.OVERLAY_Z))
                     setScaleVector(Vector3(0.008f, 0.9f, 0.008f))
                 }
-                // Grid lines are visual only; names do not use SaOverlay_ prefix so they are not selectable.
             }
         }
         hideAll()
@@ -178,6 +183,12 @@ class OverlayTrack(parent: Entity) {
     }
 
     companion object {
+        suspend fun create(parent: Entity): OverlayTrack {
+            val track = OverlayTrack(parent)
+            track.build()
+            return track
+        }
+
         private const val POOL = 28
         private val StageY = 0.9f
         // 青灰玻璃、白线框、香槟金偏差；深石墨背景由舞台地板提供。

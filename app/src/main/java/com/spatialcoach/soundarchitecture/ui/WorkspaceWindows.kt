@@ -9,6 +9,7 @@ object WorkspaceWindows {
     const val SPECTRUM = "SA_SpectrumWindow"
     const val DYNAMICS = "SA_DynamicsWindow"
     const val COACH = "SA_CoachWindow"
+    const val CUE = "SA_CueWindow"
 
     val AUX: List<String> = listOf(SPECTRUM, DYNAMICS, COACH)
 }

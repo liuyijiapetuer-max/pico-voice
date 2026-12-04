@@ -5,9 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import android.os.SystemClock
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -19,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -51,10 +51,12 @@ import com.spatialcoach.soundarchitecture.audio.SpatialOverlay
 import com.spatialcoach.soundarchitecture.audio.StageInteraction
 import com.spatialcoach.soundarchitecture.audio.StageMapping
 import com.spatialcoach.soundarchitecture.audio.ViewMode
+import com.spatialcoach.soundarchitecture.platform.RunLog
 import com.spatialcoach.soundarchitecture.ui.ModeToggle
 import com.spatialcoach.soundarchitecture.ui.WindowTheme
 import com.spatialcoach.soundarchitecture.ui.WorkspaceWindows
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 
@@ -97,19 +99,46 @@ fun StageContent() {
             onAutoStop = { AnalysisBus.requestStopLiveCapture() },
         )
     }
-    val field = remember { SoundField() }
+    val bootMs = remember { SystemClock.elapsedRealtime() }
+    var field by remember { mutableStateOf<SoundField?>(null) }
+    val seenPick = remember { arrayOfNulls<HouseLayout.Storey>(1) }
 
     LaunchedEffect(Unit) {
+        RunLog.line("空间会话就绪", "stage=${WorkspaceWindows.STAGE}")
+        delay(32)
+        val built = try {
+            SoundField().also { it.mountOverlay() }
+        } catch (thrown: Throwable) {
+            RunLog.line("异常", "场景 ${thrown.javaClass.simpleName} ${thrown.message}")
+            error = thrown.message ?: "房子没有搭起来"
+            return@LaunchedEffect
+        }
+        field = built
+        RunLog.line("场景构建完成", "bands=${SoundField.BANDS}")
+        launch {
+            runCatching { navigator.openWindowContainer(WorkspaceWindows.CUE) }
+                .onFailure { RunLog.line("异常", "提示窗 ${it.javaClass.simpleName} ${it.message}") }
+        }
         runCatching { player.ensureDemoFile() }
             .onSuccess {
                 ready = true
                 player.start()
                 AnalysisBus.markPlaying(true)
+                RunLog.line("关卡开始", "回放")
             }
             .onFailure {
                 error = it.message ?: "演示音轨装载失败"
                 AnalysisBus.errorMessage = error
+                RunLog.line("异常", "音轨 ${it.javaClass.simpleName} ${it.message}")
             }
+    }
+
+    LaunchedEffect(StageCue.picked) {
+        val now = StageCue.picked
+        val was = seenPick[0]
+        if (now != null) RunLog.line("关卡开始", now.name)
+        else if (was != null) RunLog.line("关卡结束", was.name)
+        seenPick[0] = now
     }
 
     val practiceRequest = AnalysisBus.practiceRequest
@@ -166,7 +195,7 @@ fun StageContent() {
         player.stop()
         spatialPlayer.stop()
         val entityName = request.targetEntityName
-        val entity = entityName?.let { field.overlayEntity(it) }
+        val entity = entityName?.let { field?.overlayEntity(it) }
         if (entity == null) {
             AnalysisBus.onOverlayAuditionBindFailed(
                 "找不到构件 ${entityName ?: "（未指定）"}，未开播。未改用非空间播放器。$OVERLAY_SPATIAL_NOTE",
@@ -198,7 +227,7 @@ fun StageContent() {
         practicePlayer.stop()
         player.stop()
         spatialPlayer.stop()
-        val entity = field.fanEntity(request.bandIndex)
+        val entity = field?.fanEntity(request.bandIndex)
         if (entity == null) {
             AnalysisBus.onFanBandListenBindFailed(
                 "找不到 ${request.entityName}，未开播。未改用非空间播放器。空间音频未头显验收。",
@@ -293,9 +322,11 @@ fun StageContent() {
     }
 
     DisposableEffect(field) {
-        val runtime = SoundFieldRuntime(field)
-        SoundFieldRuntime.install(runtime)
-        registerSystem<SoundFieldSystem>()
+        val scene = field
+        if (scene != null) {
+            SoundFieldRuntime.install(SoundFieldRuntime(scene))
+            registerSystem<SoundFieldSystem>()
+        }
         onDispose {
             unregisterSystem<SoundFieldSystem>()
             SoundFieldRuntime.uninstall()
@@ -306,22 +337,34 @@ fun StageContent() {
             micCapture.stopAndDiscard()
             midiCapture.stopAndDiscard()
             AnalysisBus.markPlaying(false)
+            if (scene != null) RunLog.line("关卡结束", "回放")
+        }
+    }
+
+    var coverAlpha by remember { mutableStateOf(1f) }
+    var showCover by remember { mutableStateOf(true) }
+    LaunchedEffect(ready, error) {
+        if (ready && error == null) {
+            val steps = 6
+            repeat(steps) { step ->
+                delay(50)
+                coverAlpha = 1f - (step + 1) / steps.toFloat()
+            }
+            showCover = false
+            RunLog.line("首帧渲染完成", "ms=${SystemClock.elapsedRealtime() - bootMs}")
+        } else {
+            coverAlpha = 1f
+            showCover = true
         }
     }
 
     Box(Modifier.fillMaxSize().background(Color(0xFF0B0E14))) {
-        if (!ready) {
-            Text(
-                error ?: "正在准备文件回放演示…",
-                color = Color(0xFF8A97AD),
-                fontSize = 16.sp,
-                modifier = Modifier.align(Alignment.Center).padding(24.dp),
-            )
-        } else {
+        val scene = field
+        if (ready && scene != null) {
             SpatialView(
                 Modifier
                     .fillMaxSize()
-                    .pointerInput(field) {
+                    .pointerInput(scene) {
                         detectSpatialPointerEvent(
                             context,
                             TargetEntity.any { entity ->
@@ -350,7 +393,7 @@ fun StageContent() {
                                     else -> null
                                 }
                                 if (storey != null) {
-                                    field.picked = if (field.picked == storey) null else storey
+                                    scene.picked = if (scene.picked == storey) null else storey
                                 }
                                 return@detectSpatialPointerEvent true
                             }
@@ -372,65 +415,26 @@ fun StageContent() {
                         }
                     },
             ) { content, _ ->
-                content.addEntity(field.root)
-                content.addEntity(field.floorEntity)
+                content.addEntity(scene.root)
+                content.addEntity(scene.floorEntity)
             }
-            LayerPicker(
-                field = field,
-                modifier = Modifier.align(Alignment.Center).padding(horizontal = 28.dp),
-            )
         }
-    }
-}
-
-@Composable
-private fun LayerPicker(field: SoundField, modifier: Modifier = Modifier) {
-    var picked by remember { mutableStateOf<HouseLayout.Storey?>(null) }
-    val line = when (picked) {
-        HouseLayout.Storey.FOUNDATION -> "你点的是地板。橙色的是低音，这一层鼓出来了。"
-        HouseLayout.Storey.WALL -> "你点的是墙。蓝色的是中音，这一层鼓出来了。"
-        HouseLayout.Storey.ROOF -> "你点的是屋顶。粉色的是高音，这一层鼓出来了。"
-        null -> "点一块。点中的那一层会变色，并鼓出来。"
-    }
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            line,
-            color = Color.White,
-            fontSize = 20.sp,
-            modifier = Modifier
-                .background(Color(0xF0141A24))
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-        )
-        LayerButton("地板 · 低音", picked == HouseLayout.Storey.FOUNDATION, Color(0xFFFFB15A)) {
-            picked = toggle(picked, HouseLayout.Storey.FOUNDATION)
-            field.picked = picked
+        if (showCover) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = coverAlpha }
+                    .background(Color(0xFF0B0E14)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    error ?: "声之建筑正在搭好",
+                    color = Color.White,
+                    fontSize = 48.sp,
+                    modifier = Modifier.padding(28.dp),
+                )
+            }
         }
-        LayerButton("墙 · 中音", picked == HouseLayout.Storey.WALL, Color(0xFF7EC8FF)) {
-            picked = toggle(picked, HouseLayout.Storey.WALL)
-            field.picked = picked
-        }
-        LayerButton("屋顶 · 高音", picked == HouseLayout.Storey.ROOF, Color(0xFFFF8FB8)) {
-            picked = toggle(picked, HouseLayout.Storey.ROOF)
-            field.picked = picked
-        }
-    }
-}
-
-private fun toggle(current: HouseLayout.Storey?, next: HouseLayout.Storey): HouseLayout.Storey? =
-    if (current == next) null else next
-
-@Composable
-private fun LayerButton(label: String, on: Boolean, onColor: Color, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .padding(top = 10.dp)
-            .fillMaxWidth()
-            .height(76.dp)
-            .background(if (on) onColor else Color(0xFF243044))
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(label, color = if (on) Color(0xFF141A24) else Color.White, fontSize = 26.sp)
     }
 }
 

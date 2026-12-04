@@ -21,6 +21,7 @@ import com.spatialcoach.soundarchitecture.audio.InteractionProbe
 import com.spatialcoach.soundarchitecture.audio.StageMapping
 import com.spatialcoach.soundarchitecture.audio.Tuning
 import com.spatialcoach.soundarchitecture.audio.ViewMode
+import kotlinx.coroutines.yield
 import kotlin.math.abs
 
 /**
@@ -37,11 +38,23 @@ class SoundField {
 
     val root: Entity = Entity().apply { setName("SoundFieldRoot") }
 
-    private val overlay = OverlayTrack(root)
+    private var overlay: OverlayTrack? = null
+
+    suspend fun mountOverlay() {
+        finishInteraction()
+        if (overlay == null) {
+            overlay = OverlayTrack.create(root)
+            yield()
+        }
+    }
 
     private val wedges: List<ModelEntity>
     private val bandMaterials: List<UnlitMaterial>
-    var picked: HouseLayout.Storey? = null
+    var picked: HouseLayout.Storey?
+        get() = StageCue.picked
+        set(value) {
+            StageCue.picked = value
+        }
 
     private val solidTextures: Map<HouseLayout.Storey, TextureResource>
     private val pickedTextures: Map<HouseLayout.Storey, TextureResource> = mapOf(
@@ -61,8 +74,9 @@ class SoundField {
     private val rulerHit: ModelEntity
     private val correctionMarks: List<ModelEntity>
     private val pickPlates: Map<HouseLayout.Storey, ModelEntity>
-    private val statusMaterial: UnlitMaterial
-    private val statusTextures: Map<HouseLayout.Storey?, TextureResource>
+    private val plateMaterials: Map<HouseLayout.Storey, UnlitMaterial>
+    private val plateIdle: Map<HouseLayout.Storey, TextureResource>
+    private val plateLit: Map<HouseLayout.Storey, TextureResource>
 
     init {
         val boxModel = SoundMeshes.unitBox()
@@ -189,48 +203,42 @@ class SoundField {
             root.addChild(this)
         }
 
-        // 牌子立在门洞里、音高尺前面，三块竖着排，字躲开中间那根尺。
+        // 层牌在音高尺左侧，竖向间距 0.60，牌高固定 0.28。名字不画在贴图上。
         val plateZ = -1.42f
-        val columnX = -0.16f
-        statusTextures = mapOf(
-            null to SolidTextures.label("点一块\n点中的那一层会变色鼓出来", 0xFF141A24.toInt(), 0xFFFFFFFF.toInt()),
-            HouseLayout.Storey.FOUNDATION to SolidTextures.label("你点的是地板\n橙色低音鼓出来了", 0xFFFFB15A.toInt()),
-            HouseLayout.Storey.WALL to SolidTextures.label("你点的是墙\n蓝色中音鼓出来了", 0xFF7EC8FF.toInt()),
-            HouseLayout.Storey.ROOF to SolidTextures.label("你点的是屋顶\n粉色高音鼓出来了", 0xFFFF8FB8.toInt()),
+        val columnX = -0.78f
+        plateIdle = mapOf(
+            HouseLayout.Storey.FOUNDATION to SolidTextures.color(0xFFFFB15A.toInt()),
+            HouseLayout.Storey.WALL to SolidTextures.color(0xFF7EC8FF.toInt()),
+            HouseLayout.Storey.ROOF to SolidTextures.color(0xFFFF8FB8.toInt()),
         )
-        statusMaterial = UnlitMaterial.create().apply {
-            setBaseColorTexture(statusTextures.getValue(null))
-            setCullingMode(MaterialCullingMode.NONE)
-        }
-        ModelEntity(boxRes, statusMaterial).apply {
-            setName("SaPickStatus")
-            components[TransformComponent::class.java]?.apply {
-                setPosition(Vector3(columnX, 1.72f, plateZ))
-                setScaleVector(Vector3(0.68f, 0.30f, 0.04f))
-            }
-            root.addChild(this)
-        }
-        val plateSpecs = listOf(
-            HouseLayout.Storey.FOUNDATION to ("地板 · 低音" to 0xFFFFB15A.toInt()),
-            HouseLayout.Storey.WALL to ("墙 · 中音" to 0xFF7EC8FF.toInt()),
-            HouseLayout.Storey.ROOF to ("屋顶 · 高音" to 0xFFFF8FB8.toInt()),
+        plateLit = mapOf(
+            HouseLayout.Storey.FOUNDATION to SolidTextures.color(0xFFFFE2B8.toInt()),
+            HouseLayout.Storey.WALL to SolidTextures.color(0xFFE7F6FF.toInt()),
+            HouseLayout.Storey.ROOF to SolidTextures.color(0xFFFFD6E8.toInt()),
         )
-        val plateY = listOf(0.38f, 0.86f, 1.32f)
-        pickPlates = plateSpecs.mapIndexed { index, (storey, spec) ->
-            val (title, color) = spec
+        val plateOrder = listOf(
+            HouseLayout.Storey.FOUNDATION,
+            HouseLayout.Storey.WALL,
+            HouseLayout.Storey.ROOF,
+        )
+        val plateY0 = 0.34f
+        val plateMats = HashMap<HouseLayout.Storey, UnlitMaterial>()
+        pickPlates = plateOrder.mapIndexed { index, storey ->
             val mat = UnlitMaterial.create().apply {
-                setBaseColorTexture(SolidTextures.label(title, color))
+                setBaseColorTexture(plateIdle.getValue(storey))
                 setCullingMode(MaterialCullingMode.NONE)
             }
+            plateMats[storey] = mat
             storey to ModelEntity(boxRes, mat).apply {
                 setName("SaPick_${storey.name}")
                 components[TransformComponent::class.java]?.apply {
-                    setPosition(Vector3(columnX, plateY[index], plateZ))
-                    setScaleVector(Vector3(0.64f, 0.40f, 0.05f))
+                    setPosition(Vector3(columnX, plateY0 + index * PLATE_GAP, plateZ))
+                    setScaleVector(Vector3(PLATE_WIDTH, PLATE_HEIGHT, PLATE_DEPTH))
                 }
                 root.addChild(this)
             }
         }.toMap()
+        plateMaterials = plateMats
 
         val probeMat = UnlitMaterial.create(BlendingMode.TRANSPARENT).apply {
             setBaseColorTexture(SolidTextures.color(0xCCF3D5A0.toInt()))
@@ -299,7 +307,6 @@ class SoundField {
             }
         }
 
-        enableInteraction()
     }
 
     val floorEntity: Entity get() = floor
@@ -362,12 +369,10 @@ class SoundField {
     }
 
     private fun refreshPickPlates() {
-        statusMaterial.setBaseColorTexture(statusTextures.getValue(picked))
-        for ((storey, entity) in pickPlates) {
-            val chosen = picked == storey
-            entity.components[TransformComponent::class.java]?.setScaleVector(
-                if (chosen) Vector3(0.76f, 0.50f, 0.08f) else Vector3(0.64f, 0.40f, 0.05f),
-            )
+        val chosen = picked
+        for ((storey, mat) in plateMaterials) {
+            val texture = if (storey == chosen) plateLit.getValue(storey) else plateIdle.getValue(storey)
+            mat.setBaseColorTexture(texture)
         }
     }
 
@@ -482,19 +487,20 @@ class SoundField {
 
     fun fanEntity(index: Int): Entity? = wedges.getOrNull(index)
 
-    fun overlayEntity(memberId: String): Entity? = overlay.entityFor(memberId)
+    fun overlayEntity(memberId: String): Entity? = overlay?.entityFor(memberId)
 
-    private fun enableInteraction() {
+    private suspend fun finishInteraction() {
         val targets = wedges + ticks + pickPlates.values + listOf(ruler, rulerHit, targetMarker, currentMarker, errorStem, probeMarker)
         for (entity in targets) {
             entity.components[InteractableComponent::class.java] = InteractableComponent()
             entity.components[HoverEffectComponent::class.java] = HoverEffectComponent()
             runCatching { entity.createCollisionShapes(true) }
+            yield()
         }
     }
 
     fun applyOverlay(scene: com.spatialcoach.soundarchitecture.audio.OverlayScene) {
-        overlay.apply(scene)
+        overlay?.apply(scene)
     }
 
     private fun pitchY(midi: Double): Float = StageMapping.yFromMidi(midi)
@@ -506,6 +512,10 @@ class SoundField {
         const val FLOOR_Y = StageMapping.FLOOR_Y
         const val RULER_Z = StageMapping.RULER_Z
         const val RULER_HEIGHT = 1.9f
+        const val PLATE_WIDTH = 0.50f
+        const val PLATE_HEIGHT = 0.28f
+        const val PLATE_DEPTH = 0.05f
+        const val PLATE_GAP = 0.60f
         private const val CORRECTION_MARK_POOL = 4
     }
 }

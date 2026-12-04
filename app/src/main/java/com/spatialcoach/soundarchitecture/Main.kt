@@ -16,7 +16,9 @@ import com.spatialcoach.soundarchitecture.platform.CoachWindowActivity
 import com.spatialcoach.soundarchitecture.platform.DynamicsWindowActivity
 import com.spatialcoach.soundarchitecture.platform.SpectrumWindowActivity
 import com.spatialcoach.soundarchitecture.stage.StageContent
+import com.spatialcoach.soundarchitecture.platform.CueWindowActivity
 import com.spatialcoach.soundarchitecture.ui.CoachWindowContent
+import com.spatialcoach.soundarchitecture.ui.CueWindowContent
 import com.spatialcoach.soundarchitecture.ui.DynamicsWindowContent
 import com.spatialcoach.soundarchitecture.ui.SpectrumWindowContent
 import com.spatialcoach.soundarchitecture.ui.WorkspaceWindows
@@ -28,6 +30,21 @@ fun mainApp(scope: SpatialAppScope) =
             PicoTheme {
                 StageContent()
             }
+        }
+
+        WindowContainer(
+            id = WorkspaceWindows.CUE,
+            form = Form.Planar,
+            defaultSize = WindowContainerSize(width = 980.dp, height = 360.dp),
+            resizeType = ContainerResizeType.ContentMinSize,
+            defaultResizeRestriction = ContainerResizeRestriction.NonUniformResizable,
+            enableMaterialBackground = false,
+            defaultCaptionBarType = CaptionBarType.AutomaticHide,
+            worldScale = WorldScale.Fixed,
+            targetActivity = CueWindowActivity::class.java,
+            placement = { placeBeside(listOf(WorkspaceWindows.STAGE), Placement.Orientation.Right, 24.dp) },
+        ) {
+            PicoTheme { CueWindowContent() }
         }
 
         WindowContainer(
