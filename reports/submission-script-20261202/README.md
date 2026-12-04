@@ -1,5 +1,7 @@
 # 《声之建筑》交卷演示脚本与现场问答准备 · 2026-12-02
 
+> **参赛面已切换（2026-12-04 注记）**：参赛面已从 Android PICO 应用切到 **Unity OpenXR 房间**（`UnitySoundRoom/`，赛道「最佳沉浸内容创作」）。**本件是 Android 侧（现为测量参考侧）的演示脚本，不是参赛路演脚本**；参赛面的路演以根目录 `路演脚本-90秒.md` 为准（其中已含工程线自设红线：真机左右听不出来就不讲头动）。本件的「实机取证原文」与「现场操作要点」仍对 Android 侧有效，供测量参考与内部演练使用。切换登记与新参赛面缺口见 `reports/submission-surface-switch-20261204/README.md`。
+
 **适用对象**：交卷现场操作人（演示）与讲解人（问答）。
 **适用版本**：交卷包 SHA256 `D534B4D2…684C949`（SourceCommit `11c3abf`）——下文所有预期画面与文案均取自该包在模拟器上的实机取证（`reports/emulator-regression-20261128/ui/*.xml`）与源码提纲（`app/src/main/.../ui/OverlayCoachSection.kt`），**非杜撰**。
 

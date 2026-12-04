@@ -1,5 +1,7 @@
 # 《声之建筑》交卷清单（2026-11-30）
 
+> **参赛面已切换（2026-12-04 注记）**：参赛面已从 Android PICO 应用切到 **Unity OpenXR 房间**（`UnitySoundRoom/`，赛道「最佳沉浸内容创作」，见 `README.md:3` 与根目录 `提交说明.md`）。**本件对应 Android 侧（现为测量参考侧）的对账与清单，不是参赛材料**；参赛面的说明与路演脚本以根目录 `提交说明.md`、`路演脚本-90秒.md` 为准。Android 侧候选包（31,996,087 B／SHA256 `D534B4D2…684C949`／`11c3abf`）及其 30 分钟稳定性证据仍然成立，但只作测量参考。切换登记与新参赛面缺口见 `reports/submission-surface-switch-20261204/README.md`。
+
 **一句话结论**：交卷包候选 = SHA256 `D534B4D2…684C949`（SourceCommit `11c3abf`），已在模拟器完成装机回归与 30 分钟稳定性（脚本判据通过）；**但 HEAD 已多一个提交 `f3d6fc3` 未进包** ⇒ 交卷前必须重打并重跑稳定性，或明确以现包交卷并写明差距。
 
 工程目录 `G:\minimaxworkspace\pico-sonosphere`（公开仓库 `pico-voice`，分支 `main`）。交卷截止 **2026-12-19 09:00（Asia/Shanghai）**。
