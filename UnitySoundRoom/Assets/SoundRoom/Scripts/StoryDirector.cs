@@ -112,7 +112,9 @@ public sealed class StoryDirector : MonoBehaviour
         members[0] = HouseBuilder.MakeMember(
             room, MemberKind.Pitch, "音高", "音低了，墙层滑出去",
             new Vector3(-1.55f, 1.38f, 3.15f), new Vector3(0.22f, 0.46f, 1.5f),
-            new Vector3(-2.45f, 0.85f, 2.15f), Quaternion.identity, Quaternion.identity);
+            // 离开原位后要看得见也瞄得到。原来落在 x=-2.45，躲在左壁后面，
+            // 瞄准判定为被挡，这一关只能用演示按钮过；现在掉在原位附近的地上。
+            new Vector3(-1.55f, 0.28f, 3.75f), Quaternion.identity, Quaternion.identity);
         members[1] = HouseBuilder.MakeMember(
             room, MemberKind.Rhythm, "节奏", "这一拍晚了，柱子迈出去",
             new Vector3(0.35f, 0.95f, 3.75f), new Vector3(0.2f, 1.9f, 0.2f),

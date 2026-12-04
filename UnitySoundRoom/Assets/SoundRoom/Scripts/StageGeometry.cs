@@ -73,13 +73,45 @@ public static class StageGeometry
     /// <summary>归位插槽相对构件的缩放比。小于 1 才被构件整个包住、平时看不见。</summary>
     public const float SocketRatio = 0.92f;
 
+    /// <summary>一个轴对齐包围盒。</summary>
+    public struct Box
+    {
+        public Vector3 Center;
+        public Vector3 Size;
+
+        public Box(Vector3 center, Vector3 size)
+        {
+            Center = center;
+            Size = size;
+        }
+    }
+
+    /// <summary>
+    /// 挡路构件的包围盒。名字里带「墙、壁、门、柱」的都有碰撞体，
+    /// 瞄准与闷声都按它们判定，所以「视线被它们挡住」必须在几何上算出来。
+    /// </summary>
+    public static readonly Box[] Occluders =
+    {
+        new Box(new Vector3(0f, 1.45f, 4.35f), new Vector3(4.2f, 2.9f, 0.12f)),      // 后墙
+        new Box(new Vector3(-2.05f, 1.45f, 2.8f), new Vector3(0.1f, 2.9f, 3.1f)),      // 左壁
+        new Box(new Vector3(2.05f, 1.45f, 2.8f), new Vector3(0.1f, 2.9f, 3.1f)),        // 右壁
+        new Box(new Vector3(-1.2f, 1.35f, 0.95f), new Vector3(0.22f, 2.7f, 0.16f)),     // 门左框
+        new Box(new Vector3(1.2f, 1.35f, 0.95f), new Vector3(0.22f, 2.7f, 0.16f)),      // 门右框
+        new Box(new Vector3(0f, 2.62f, 0.95f), new Vector3(2.62f, 0.22f, 0.16f)),       // 门楣
+        new Box(new Vector3(-1.55f, 0.72f, 3.15f), new Vector3(0.18f, 0.42f, 1.5f)),   // 墙下层
+        new Box(new Vector3(-1.55f, 2.05f, 3.15f), new Vector3(0.18f, 0.42f, 1.5f)),   // 墙上层
+        new Box(new Vector3(-0.35f, 0.95f, 3.75f), new Vector3(0.16f, 1.9f, 0.16f)),   // 静柱0
+        new Box(new Vector3(1.05f, 0.95f, 3.75f), new Vector3(0.16f, 1.9f, 0.16f)),     // 静柱2
+        new Box(new Vector3(1.75f, 0.95f, 3.75f), new Vector3(0.16f, 1.9f, 0.16f))     // 静柱3
+    };
+
     /// <summary>遮挡体判定用的关键词，和 HouseBuilder.Occluded 保持一致。</summary>
     public static readonly string[] OccluderKeys = { "墙", "壁", "门", "柱" };
 
     /// <summary>四个构件的期望站位。</summary>
     public static readonly Spot[] Spots =
     {
-        new Spot { Name = "音高", Home = new Vector3(-1.55f, 1.38f, 3.15f), Scale = new Vector3(0.22f, 0.46f, 1.5f), Away = new Vector3(-2.45f, 0.85f, 2.15f) },
+        new Spot { Name = "音高", Home = new Vector3(-1.55f, 1.38f, 3.15f), Scale = new Vector3(0.22f, 0.46f, 1.5f), Away = new Vector3(-1.55f, 0.28f, 3.75f) },
         new Spot { Name = "节奏", Home = new Vector3(0.35f, 0.95f, 3.75f), Scale = new Vector3(0.2f, 1.9f, 0.2f), Away = new Vector3(1.15f, 0.95f, 2.55f) },
         new Spot { Name = "音量", Home = new Vector3(0.15f, 0.1f, 2.05f), Scale = new Vector3(1.5f, 0.1f, 1.15f), Away = new Vector3(0.95f, 0.1f, 2.05f) },
         new Spot { Name = "音色", Home = new Vector3(0f, 2.72f, 3.05f), Scale = new Vector3(3.3f, 0.1f, 2.2f), Away = new Vector3(0f, 3.05f, 2.7f) }
@@ -118,6 +150,46 @@ public static class StageGeometry
         if (t < 0f || t > 1f) return true;
         var x = Eye.x + (target.x - Eye.x) * t;
         return Mathf.Abs(x) <= DoorHalfWidth;
+    }
+
+    /// <summary>视线是否被某个挡路构件挡住。判据与 HouseBuilder.Occluded 一致。</summary>
+    public static bool SightBlocked(Vector3 target)
+    {
+        for (var i = 0; i < Occluders.Length; i++)
+        {
+            var o = Occluders[i];
+            var min = o.Center - o.Size * 0.5f;
+            var max = o.Center + o.Size * 0.5f;
+            if (SegmentHitsBox(Eye, target, min, max)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>线段是否穿过轴对齐盒子（slab 法）。</summary>
+    static bool SegmentHitsBox(Vector3 from, Vector3 to, Vector3 min, Vector3 max)
+    {
+        var d = to - from;
+        var tMin = 0f;
+        var tMax = 1f;
+        return Clip(d.x, from.x, min.x, max.x, ref tMin, ref tMax)
+               && Clip(d.y, from.y, min.y, max.y, ref tMin, ref tMax)
+               && Clip(d.z, from.z, min.z, max.z, ref tMin, ref tMax);
+    }
+
+    static bool Clip(float delta, float origin, float low, float high, ref float tMin, ref float tMax)
+    {
+        if (Mathf.Abs(delta) < 1e-6f) return origin >= low && origin <= high;
+        var t1 = (low - origin) / delta;
+        var t2 = (high - origin) / delta;
+        if (t1 > t2)
+        {
+            var swap = t1;
+            t1 = t2;
+            t2 = swap;
+        }
+        if (t1 > tMin) tMin = t1;
+        if (t2 < tMax) tMax = t2;
+        return tMin <= tMax;
     }
 
     /// <summary>视线在门平面那个高度上的高度，用来确认不会被压边石挡。</summary>
@@ -204,6 +276,19 @@ public static class StageGeometry
             var socket = spot.Scale * SocketRatio;
             if (socket.x >= spot.Scale.x || socket.y >= spot.Scale.y || socket.z >= spot.Scale.z)
                 return "「" + spot.Name + "」的归位插槽不比构件小，构件在原位时插槽会露在外面";
+        }
+
+        for (var i = 0; i < Spots.Length; i++)
+        {
+            var spot = Spots[i];
+            if (SightBlocked(spot.Home))
+                return "「" + spot.Name + "」在原位就被挡路构件挡住了，玩家看不见它";
+            if (SightBlocked(spot.Away))
+                return "「" + spot.Name + "」离开原位后被挡住了：玩家看不见也瞄不到，这一关过不去";
+            var awayAngle = HorizontalAngle(spot.Away);
+            if (awayAngle > AimResolver.MaxDegrees)
+                return "「" + spot.Name + "」离开原位后在 " + Fmt(awayAngle) + " 度，超出瞄准阈值 "
+                       + Fmt(AimResolver.MaxDegrees) + " 度，玩家瞄不到";
         }
 
         return null;
