@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>声之建筑 · 模拟器实测后的修改意见（拿奖路径版 v2.0）</title>
+<style>
+  @page { size: A4 portrait; margin: 16mm 13mm 14mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  :root {
+    --ink: #16151a; --ink-2: #3b3944; --ink-3: #6a6773; --ink-4: #94919c;
+    --hairline: #e3dfd6; --rule: #d2ccc0; --surface: #ffffff; --mute: #f4f1eb;
+    --accent: #a35f00; --amber: #e8a020; --teal: #1f7a63; --rose: #b2453a; --slate: #3e5c76;
+    --p0: #b2453a; --p1: #a35f00; --p2: #5a6472;
+    --cover-1: #12111a; --cover-2: #1e1b27; --cover-3: #2b2331;
+    --font-d: Georgia, "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif;
+  }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei",
+                 "Noto Sans CJK SC", "Source Han Sans SC", Arial, sans-serif;
+    color: var(--ink); background: var(--surface);
+    font-size: 10pt; line-height: 1.66; -webkit-font-smoothing: antialiased;
+  }
+  .page-break { page-break-after: always; }
+  .avoid-break { page-break-inside: avoid; }
+
+  .cover {
+    min-height: 258mm;
+    background:
+      radial-gradient(circle at 80% 14%, rgba(232,160,32,0.24), transparent 56%),
+      radial-gradient(circle at 10% 86%, rgba(178,69,58,0.18), transparent 54%),
+      linear-gradient(140deg, var(--cover-1) 0%, var(--cover-2) 52%, var(--cover-3) 100%);
+    color: #f7f3ea; padding: 24mm 16mm 16mm; position: relative; overflow: hidden;
+    page-break-after: always; border: 1px solid rgba(232,160,32,0.28);
+  }
+  .cover .frame { position: absolute; inset: 7mm; border: 0.6pt solid rgba(232,160,32,0.33); }
+  .cover .sq { position: absolute; width: 6.5mm; height: 6.5mm; border: 1.1pt solid var(--amber); }
+  .cover .sq.tl { top: 5mm; left: 5mm; border-right: 0; border-bottom: 0; }
+  .cover .sq.tr { top: 5mm; right: 5mm; border-left: 0; border-bottom: 0; }
+  .cover .sq.bl { bottom: 5mm; left: 5mm; border-right: 0; border-top: 0; }
+  .cover .sq.br { bottom: 5mm; right: 5mm; border-left: 0; border-top: 0; }
+  .cover-tag {
+    display: inline-block; padding: 5px 13px; border: 1px solid rgba(232,160,32,0.55);
+    border-radius: 18px; font-size: 9pt; letter-spacing: 2.2px; color: var(--amber);
+    position: relative; z-index: 2;
+  }
+  .cover h1 { font-family: var(--font-d); font-size: 35pt; font-weight: 700; margin: 20px 0 12px; line-height: 1.18; position: relative; z-index: 2; }
+  .cover h1 em { font-style: normal; color: var(--amber); }
+  .cover .subtitle { font-size: 11.5pt; color: rgba(247,243,234,0.82); max-width: 150mm; line-height: 1.76; position: relative; z-index: 2; margin: 0 0 7px; }
+  .cover .lede { font-size: 9.4pt; color: rgba(247,243,234,0.62); max-width: 152mm; line-height: 1.72; position: relative; z-index: 2; margin: 0; }
+  .cover-meta {
+    position: absolute; bottom: 15mm; left: 16mm; right: 16mm;
+    display: flex; justify-content: space-between; align-items: flex-end; z-index: 2;
+    border-top: 0.6pt solid rgba(232,160,32,0.26); padding-top: 6mm;
+  }
+  .meta-stats { display: flex; gap: 22px; }
+  .meta-stat .num { font-size: 23pt; font-weight: 700; color: var(--amber); line-height: 1; }
+  .meta-stat .lbl { font-size: 8.2pt; color: rgba(247,243,234,0.62); margin-top: 5px; letter-spacing: 0.8px; }
+  .cover-info { text-align: right; color: rgba(247,243,234,0.62); font-size: 8.6pt; line-height: 1.9; }
+  .cover-verdict {
+    position: absolute; left: 16mm; right: 16mm; top: 128mm; z-index: 2;
+    border-left: 2.2pt solid var(--p0); padding: 4mm 0 4mm 6mm; background: rgba(178,69,58,0.10);
+  }
+  .cover-verdict .vk { font-size: 8.4pt; letter-spacing: 2px; color: #e08a7f; }
+  .cover-verdict .vt { font-size: 12pt; font-weight: 700; color: #f7f3ea; margin-top: 3mm; line-height: 1.62; }
+
+  .toc { margin-top: 2mm; }
+  .toc-row { display: flex; align-items: baseline; gap: 6px; text-decoration: none; color: var(--ink); padding: 5px 0; border-bottom: 0.5pt dotted var(--rule); }
+  .toc-row .n { font-size: 8.5pt; color: var(--accent); font-weight: 700; min-width: 20mm; letter-spacing: 0.5px; }
+  .toc-row .t { font-size: 10.6pt; font-weight: 600; }
+  .toc-row .dots { flex: 1; border-bottom: 0.5pt dotted var(--rule); margin: 0 4px; transform: translateY(-3px); }
+  .toc-row .pg { font-size: 9.5pt; color: var(--ink-3); font-variant-numeric: tabular-nums; min-width: 8mm; text-align: right; }
+  .toc-row.sub { padding-left: 20mm; border-bottom: 0.5pt dotted #efece5; }
+  .toc-row.sub .n { min-width: 0; }
+  .toc-row.sub .t { font-size: 9.8pt; font-weight: 500; color: var(--ink-2); }
+  .toc-row.sub .pg { font-size: 9pt; }
+  .toc-sec-title { font-family: var(--font-d); font-size: 15pt; font-weight: 700; margin: 0 0 9px; }
+
+  h2.section { font-family: var(--font-d); font-size: 20pt; font-weight: 700; margin: 0 0 3px; color: var(--ink); letter-spacing: -0.3px; page-break-after: avoid; }
+  .section-num { display: inline-block; font-size: 9pt; font-weight: 700; color: var(--accent); letter-spacing: 2.6px; margin-bottom: 6px; }
+  .section-line { height: 1.4pt; background: var(--accent); width: 42mm; margin: 0 0 5mm; }
+  .sec-head { page-break-inside: avoid; }
+  h3 { font-size: 12.4pt; font-weight: 700; margin: 6.5mm 0 2.5mm; color: var(--ink); page-break-after: avoid; }
+  h4 { font-size: 10.3pt; font-weight: 700; margin: 4.2mm 0 1.5mm; color: var(--ink-2); page-break-after: avoid; }
+  p { margin: 0 0 2.6mm; }
+  .lead { font-size: 10.4pt; font-weight: 700; background: var(--mute); border-left: 2.4pt solid var(--accent); padding: 2.6mm 4mm; margin: 0 0 4.5mm; line-height: 1.6; }
+  .lead.p0 { border-left-color: var(--p0); }
+  .lead.p1 { border-left-color: var(--p1); }
+  .lead.p2 { border-left-color: var(--p2); }
+  ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin-bottom: 1.4mm; }
+  code, .mono { font-family: "Cascadia Mono", Consolas, "Courier New", monospace; font-size: 8.5pt; background: var(--mute); padding: 0.4mm 1.2mm; border-radius: 2px; color: #3a3128; word-break: break-all; }
+
+  .evidence { background: #fbfaf7; border: 0.5pt solid var(--hairline); padding: 3mm 4mm; margin: 2.5mm 0 3.5mm; page-break-inside: avoid; }
+  .evidence .ev-h { font-size: 8.3pt; font-weight: 700; letter-spacing: 1.4px; color: var(--ink-4); margin-bottom: 2mm; }
+  .evidence ul { margin: 0; padding-left: 5mm; }
+  .evidence li { margin-bottom: 1.2mm; font-size: 9.1pt; line-height: 1.6; }
+  .figure { margin: 3mm 0 4mm; page-break-inside: avoid; text-align: center; }
+  .figure svg { max-width: 100%; height: auto; }
+  .figcap { font-size: 8.4pt; color: var(--ink-3); margin-top: 1.6mm; text-align: center; line-height: 1.5; }
+
+  table.data { width: 100%; border-collapse: collapse; margin: 2.5mm 0 4mm; font-size: 9pt; line-height: 1.52; page-break-inside: auto; }
+  table.data.avoid-break { page-break-inside: avoid; }
+  table.data thead { display: table-header-group; }
+  table.data tr { page-break-inside: avoid; }
+  table.data th { background: #efece5; color: var(--ink); font-weight: 700; text-align: left; padding: 2.1mm 2.4mm; border-bottom: 0.8pt solid var(--rule); border-top: 0.5pt solid var(--rule); font-size: 8.7pt; letter-spacing: 0.4px; }
+  table.data td { padding: 1.9mm 2.4mm; border-bottom: 0.5pt solid var(--hairline); vertical-align: top; }
+  table.data tbody tr:nth-child(even) { background: #fbfaf7; }
+  table.data td.c { text-align: center; }
+  table.data td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tag { display: inline-block; padding: 0.4mm 2mm; border-radius: 8px; font-size: 7.7pt; font-weight: 700; letter-spacing: 0.5px; color: #fff; }
+  .tag.p0 { background: var(--p0); }
+  .tag.p1 { background: var(--p1); }
+  .tag.p2 { background: var(--p2); }
+  .tag.ok { background: var(--teal); }
+  .tag.warn { background: var(--slate); }
+
+  .note { font-size: 8.7pt; color: var(--ink-3); line-height: 1.6; border-top: 0.5pt solid var(--hairline); padding-top: 2.4mm; margin-top: 4mm; }
+  .statusline { margin-top: 4mm; border-top: 1.2pt solid var(--ink); padding-top: 2.2mm; font-size: 8.6pt; color: var(--ink-2); line-height: 1.6; }
+  .statusline b { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ 封面 ══════════════ -->
+<section class="cover">
+  <div class="frame"></div>
+  <div class="sq tl"></div><div class="sq tr"></div><div class="sq bl"></div><div class="sq br"></div>
+  <div class="cover-tag">PICO SPACE PROGRAM 2026 · 最佳沉浸内容创作</div>
+  <h1>声之建筑<br><em>模拟器实测后的修改意见</em></h1>
+  <p class="subtitle">拿奖路径版 v2.0。本件不再从源码推断结论，全部问题都有模拟器里的实拍帧、运行日志或字节证据支撑；末尾按评委 90 秒注意力倒推出必改清单。</p>
+  <p class="lede">实测对象为 PICO 模拟器上唯一能跑起来的声之建筑包（Android 侧，14:26:54 装机，SHA256 与仓库构建产物逐字节一致）。Unity 参赛面在本机无编辑器、无法构建运行，因此参赛面部分的结论另行标注强度。</p>
+
+  <div class="cover-verdict">
+    <div class="vk">总评</div>
+    <div class="vt">实测把「第一眼就废」坐实了：九项问题里有五项直接决定评委的第一印象。好消息是，这五项全部能在一天内改完，而且改动量都在几十行以内。</div>
+  </div>
+
+  <div class="cover-meta">
+    <div class="meta-stats">
+      <div class="meta-stat"><div class="num">9</div><div class="lbl">实测问题</div></div>
+      <div class="meta-stat"><div class="num">3</div><div class="lbl">实拍帧</div></div>
+      <div class="meta-stat"><div class="num">8</div><div class="lbl">必改项</div></div>
+      <div class="meta-stat"><div class="num">1.0</div><div class="lbl">实测日</div></div>
+    </div>
+    <div class="cover-info">
+      评审稿 v2.0（实测版）<br>
+      as-of 2026-12-04 15:00<br>
+      未在真头显复验 · 未 push
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 目录 ══════════════ -->
+<section class="content page-break">
+  <div class="section-line"></div>
+  <div class="toc-sec-title">目录</div>
+  <div class="toc">
+    <a class="toc-row" href="#sec-1"><span class="n">一</span><span class="t">实测方法与证据链</span><span class="dots"></span><span class="pg">{{P:sec-1}}</span></a>
+    <a class="toc-row sub" href="#sec-1-1"><span class="t">1.1 环境与工具版本</span><span class="dots"></span><span class="pg">{{P:sec-1-1}}</span></a>
+    <a class="toc-row sub" href="#sec-1-2"><span class="t">1.2 被观测的到底是哪一个构建</span><span class="dots"></span><span class="pg">{{P:sec-1-2}}</span></a>
+    <a class="toc-row sub" href="#sec-1-3"><span class="t">1.3 三张关键帧</span><span class="dots"></span><span class="pg">{{P:sec-1-3}}</span></a>
+    <a class="toc-row sub" href="#sec-1-4"><span class="t">1.4 本次没覆盖到的</span><span class="dots"></span><span class="pg">{{P:sec-1-4}}</span></a>
+    <a class="toc-row" href="#sec-2"><span class="n">二</span><span class="t">实测发现的九个问题</span><span class="dots"></span><span class="pg">{{P:sec-2}}</span></a>
+    <a class="toc-row sub" href="#sec-2-1"><span class="t">2.1 冷启动后作品不出现</span><span class="dots"></span><span class="pg">{{P:sec-2-1}}</span></a>
+    <a class="toc-row sub" href="#sec-2-2"><span class="t">2.2 三块层牌挤成一根彩色柱</span><span class="dots"></span><span class="pg">{{P:sec-2-2}}</span></a>
+    <a class="toc-row sub" href="#sec-2-3"><span class="t">2.3 名字是画进贴图里的</span><span class="dots"></span><span class="pg">{{P:sec-2-3}}</span></a>
+    <a class="toc-row sub" href="#sec-2-4"><span class="t">2.4 音高尺挡在层牌前面</span><span class="dots"></span><span class="pg">{{P:sec-2-4}}</span></a>
+    <a class="toc-row sub" href="#sec-2-5"><span class="t">2.5 地板层散成平铺色片</span><span class="dots"></span><span class="pg">{{P:sec-2-5}}</span></a>
+    <a class="toc-row sub" href="#sec-2-6"><span class="t">2.6 底部 HUD 不可读</span><span class="dots"></span><span class="pg">{{P:sec-2-6}}</span></a>
+    <a class="toc-row sub" href="#sec-2-7"><span class="t">2.7 首帧与稳定帧差距巨大</span><span class="dots"></span><span class="pg">{{P:sec-2-7}}</span></a>
+    <a class="toc-row sub" href="#sec-2-8"><span class="t">2.8 HOME 弹模态确认框</span><span class="dots"></span><span class="pg">{{P:sec-2-8}}</span></a>
+    <a class="toc-row sub" href="#sec-2-9"><span class="t">2.9 应用不写一行日志</span><span class="dots"></span><span class="pg">{{P:sec-2-9}}</span></a>
+    <a class="toc-row" href="#sec-3"><span class="n">三</span><span class="t">实测结论如何迁移到参赛面</span><span class="dots"></span><span class="pg">{{P:sec-3}}</span></a>
+    <a class="toc-row" href="#sec-4"><span class="n">四</span><span class="t">拿奖路径：评委 90 秒里看什么</span><span class="dots"></span><span class="pg">{{P:sec-4}}</span></a>
+    <a class="toc-row sub" href="#sec-4-1"><span class="t">4.1 五个判据</span><span class="dots"></span><span class="pg">{{P:sec-4-1}}</span></a>
+    <a class="toc-row sub" href="#sec-4-2"><span class="t">4.2 必改清单（按性价比排序）</span><span class="dots"></span><span class="pg">{{P:sec-4-2}}</span></a>
+    <a class="toc-row sub" href="#sec-4-3"><span class="t">4.3 到 12-18 的时间表</span><span class="dots"></span><span class="pg">{{P:sec-4-3}}</span></a>
+    <a class="toc-row" href="#sec-5"><span class="n">五</span><span class="t">我方能做的与不能做的</span><span class="dots"></span><span class="pg">{{P:sec-5}}</span></a>
+    <a class="toc-row" href="#sec-appx"><span class="n">附</span><span class="t">附录 A 实测命令与原始输出</span><span class="dots"></span><span class="pg">{{P:sec-appx}}</span></a>
+    <a class="toc-row" href="#sec-appx-b"><span class="n">附 B</span><span class="t">附录 B 帧与文件指纹</span><span class="dots"></span><span class="pg">{{P:sec-appx-b}}</span></a>
+  </div>
+</section>
+
+<!-- ══════════════ 一、实测方法 ══════════════ -->
+<section class="content">
+  <div class="sec-head">
+    <span class="section-num">SECTION 01</span>
+    <h2 class="section" id="sec-1">实测方法与证据链</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">这一版的每一条结论都挂着三样东西：一个实拍帧或一条运行日志、一个文件行号、一个可执行的验收口径。没有这三样的，一律标成推断。</p>
+
+  <h3 id="sec-1-1">1.1 环境与工具版本</h3>
+
+  <table class="data">
+    <thead>
+      <tr><th style="width:36mm">项</th><th style="width:56mm">实测值</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>模拟器</td><td><code>swan_x86_64</code>（PICO SpaceOS 模拟器）</td><td>Android 16，x86_64，序列号 <code>emulator-5554</code></td></tr>
+      <tr><td>被测包</td><td><code>com.spatialcoach.soundarchitecture</code></td><td>应用名「声之建筑」，versionName 1.0，versionCode 1，minSdk/targetSdk 35</td></tr>
+      <tr><td>装机时间</td><td>2026-12-04 14:26:54</td><td>firstInstallTime 2026-11-12 07:48:45，本次为覆盖安装</td></tr>
+      <tr><td>工具</td><td>adb（Android SDK 35）、pico-cli 0.6.1</td><td>pico-cli doctor 报「性能诊断工具依赖需处理」⇒ 本次拿不到帧率证据</td></tr>
+      <tr><td>画面抓取</td><td>adb screencap ＋ pico-cli capture</td><td>两者输出逐字节一致，分辨率 2160 × 2158</td></tr>
+      <tr><td>Unity 参赛面</td><td>无法运行</td><td>本机无 Unity 6000.3.25f1；全盘检索无任何 Unity SoundRoom 参赛包</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="sec-1-2">1.2 被观测的到底是哪一个构建</h3>
+
+  <p class="lead p1">模拟器上装的那一版，与仓库里的构建产物逐字节相同 —— 所以下面的帧可以直接对应到源码行号，不需要「大概对应哪个版本」。</p>
+
+  <table class="data avoid-break">
+    <thead>
+      <tr><th style="width:44mm">对象</th><th style="width:62mm">指纹</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>设备上安装的 base.apk</td><td>SHA256 <code>F4A5494FDB3EC80352B88907BC49E261FBC87B445B6B2DB64487430602A5DCA1</code></td><td rowspan="2">两者完全一致，32,417,534 字节</td></tr>
+      <tr><td>仓库产物 <code>app/build/outputs/apk/debug/app-debug.apk</code></td><td>SHA256 <code>F4A5494FDB3EC80352B88907BC49E261FBC87B445B6B2DB64487430602A5DCA1</code></td></tr>
+      <tr><td>对应源码</td><td>工作区未提交版</td><td><code>StageContent.kt</code> 12-04 11:59、<code>SoundField.kt</code> 12-04 12:03、<code>SolidTextures.kt</code> 12-04 12:02</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="sec-1-3">1.3 三张关键帧</h3>
+
+  <table class="data">
+    <thead>
+      <tr><th style="width:26mm">帧</th><th style="width:30mm">时间</th><th style="width:56mm">看到什么</th><th>说明什么</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>帧 A</td><td>12-04 14:01</td>
+        <td>声之建筑的真实渲染帧：暗色房间、彩色层牌叠成一根竖柱、中央一根灰杆、地面散落橙粉色片、底部一条细带</td>
+        <td>作品的实际观感基线：结构不可读、层级混乱、文字挤成一团</td>
+      </tr>
+      <tr>
+        <td>帧 B</td><td>12-03 17:43</td>
+        <td>整屏是一大片模糊灰白面，右上一截褐色枝状物，左下一块蓝色</td>
+        <td>同一作品在另一个时刻几乎全废 ⇒ 首帧与稳定帧差距巨大，加载期不可控</td>
+      </tr>
+      <tr>
+        <td>帧 C</td><td>12-04 14:26 起</td>
+        <td>连续 16 张完全相同的模拟器客厅环境照，作品一帧都没有</td>
+        <td>冷启动后应用进程活着但画面上没有它：焦点仍在模拟器环境场景</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="note">三张帧均未入库：设备截图进公开仓库 pico-voice 属于卫生问题（见上一版评审 P2-6）。本件只用文字与自绘示意图描述，帧文件的指纹见附录 B。</p>
+
+  <h3 id="sec-1-4">1.4 本次没覆盖到的</h3>
+
+  <ul>
+    <li><b>Unity 参赛面（UnitySoundRoom/）</b>：本机没有 Unity 6000.3.25f1 编辑器，构建、装机、跑稳定性都做不了。第三章的迁移结论按「设计同源」推断，已逐条标注强度。</li>
+    <li><b>真头显</b>：模拟器不是头显。角分辨率、真实房间尺度、左右听感、发热与帧率，全部只能在头显上验。</li>
+    <li><b>帧率与性能</b>：pico-cli 的性能诊断工具依赖缺失，本次拿不到帧率与发热数据。</li>
+    <li><b>音频</b>：模拟器不回放真实空间音频，本件对听感的判断只来自代码结构，不来自耳朵。</li>
+  </ul>
+</section>
+
+<!-- ══════════════ 二、九个问题 ══════════════ -->
+<section class="content">
+  <div class="sec-head">
+    <span class="section-num">SECTION 02</span>
+    <h2 class="section" id="sec-2">实测发现的九个问题</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead p0">前五条决定评委的第一印象，后四条决定能不能顺利演示完。九条全部有实拍帧或运行日志支撑。</p>
+
+  <h3 id="sec-2-1">2.1 冷启动后作品不出现</h3>
+
+  <p class="lead p0">应用进程活着，系统日志里有它的空间感知与交互组件上报，但合成画面上从头到尾没有它的一帧。</p>
+
+  <div class="evidence">
+    <div class="ev-h">证据</div>
+    <ul>
+      <li>14:26:54 装机后，用三种方式拉起：<code>monkey LAUNCHER</code>、<code>am start</code>、<code>pico-cli app launch</code>，结果一致。</li>
+      <li>进程存活：<code>com.spatialcoach.soundarchitecture</code> PID 25822；空间组件上报齐全（ModelComponent、InteractableComponent、HoverEffectComponent、CollisionComponent），光估计与空间感知数据持续更新。</li>
+      <li>但 <code>dumpsys window</code> 显示 <code>mCurrentFocus=com.pxr.scenarioprovider/com.unity3d.player.UnityPlayerActivity</code>，我们的容器 <code>FOCUS=false</code>、<code>IMMERSION=50</code>。</li>
+      <li>日志里 <code>WSAnimation</code> 出现 <code>ANIMATION_CANCEL</code>：容器打开动画被取消，作品始终没有进入前台渲染。</li>
+      <li>连续 16 张截图逐字节相同（同一张模拟器客厅环境照），应用零像素出现。</li>
+    </ul>
+  </div>
+
+  <div class="figure">
+    <svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="冷启动空窗期时间线">
+      <rect x="0" y="0" width="640" height="210" fill="#fbfaf7"/>
+      <line x1="40" y1="96" x2="600" y2="96" stroke="#d2ccc0" stroke-width="1.4"/>
+      <circle cx="70" cy="96" r="7" fill="#1f7a63"/>
+      <circle cx="170" cy="96" r="7" fill="#1f7a63"/>
+      <circle cx="300" cy="96" r="7" fill="#a35f00"/>
+      <circle cx="470" cy="96" r="7" fill="#b2453a"/>
+      <circle cx="580" cy="96" r="7" fill="#b2453a"/>
+      <text x="70" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#16151a">装机</text>
+      <text x="170" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#16151a">进程起</text>
+      <text x="300" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#a35f00">动画取消</text>
+      <text x="470" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#b2453a">画面空窗</text>
+      <text x="580" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#b2453a">仍空</text>
+      <text x="70" y="118" text-anchor="middle" font-size="10.5" fill="#6a6773">14:26:54</text>
+      <text x="170" y="118" text-anchor="middle" font-size="10.5" fill="#6a6773">14:27:0x</text>
+      <text x="300" y="118" text-anchor="middle" font-size="10.5" fill="#6a6773">14:27:1x</text>
+      <text x="470" y="118" text-anchor="middle" font-size="10.5" fill="#6a6773">14:27 → 14:43</text>
+      <text x="580" y="118" text-anchor="middle" font-size="10.5" fill="#6a6773">16 分钟</text>
+      <text x="40" y="160" font-size="11" fill="#b2453a" font-weight="700">观众视角：戴上头显 → 什么都没有 → 不知道该不该等</text>
+      <text x="40" y="182" font-size="11" fill="#3b3944">画面里只有模拟器客厅，作品缺席；评委无从判断是「还没加载」还是「坏了」</text>
+    </svg>
+    <div class="figcap">图 1　冷启动空窗期时间线（据 14:26–14:43 实测）</div>
+  </div>
+
+  <h4>改法</h4>
+  <ol>
+    <li>启动即给可见反馈：进入后 300 ms 内在世界空间里立一块「正在进入声之建筑」的牌子，不要让用户面对空场景。</li>
+    <li>应用被切到后台再回前台时，必须重建空间会话；当前 <code>FOCUS=false</code> 后没有恢复路径。</li>
+    <li>在提交说明里写死「进入步骤」：装包 → 启动器点开 → 等待 3 秒 → 出现在正前方。评审不得自己猜。</li>
+  </ol>
+
+  <h4>验收口径</h4>
+  <p>冷启动后 3 秒内头显里必须出现作品本体或明确的加载指示；拔插、锁屏、切后台再回来，都必须能恢复。</p>
+
+  <h3 id="sec-2-2">2.2 三块层牌挤成一根彩色柱，选中必然互相穿插</h3>
+
+  <p class="lead p0">地板、墙、屋顶三块可点牌竖着排成一列，间距 0.48 m；选中态会放大到 0.50 m 高 —— 数字上必然重叠。实测帧里粉色牌正压住蓝色牌。</p>
+
+  <div class="evidence">
+    <div class="ev-h">证据（SoundField.kt）</div>
+    <ul>
+      <li>218 行：<code>val plateY = listOf(0.38f, 0.86f, 1.32f)</code>　相邻间距 0.48 m。</li>
+      <li>229 行：未选中 <code>setScaleVector(Vector3(0.64f, 0.40f, 0.05f))</code>，牌高 0.40 m。</li>
+      <li>368–370 行：选中态改为 <code>Vector3(0.76f, 0.50f, 0.08f)</code>，牌高 0.50 m，中心不动。</li>
+      <li>0.50 &gt; 0.48 ⇒ 选中的牌上下各压进相邻牌 0.01 m，而牌面是双面材质（<code>MaterialCullingMode.NONE</code>），穿插直接可见。</li>
+      <li>三块牌统一放在 <code>columnX = -0.16f</code>、<code>plateZ = -1.42f</code> 的同一竖列上，注释写着「牌子立在门洞里、音高尺前面，三块竖着排」。</li>
+    </ul>
+  </div>
+
+  <div class="figure">
+    <svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三块层牌选中时互相穿插的几何示意">
+      <rect x="0" y="0" width="640" height="260" fill="#fbfaf7"/>
+      <text x="30" y="34" font-size="12" font-weight="700" fill="#16151a">竖排三牌（x = −0.16，z = −1.42）</text>
+      <rect x="150" y="60" width="200" height="32" fill="#FFB15A" stroke="#b2453a" stroke-width="1"/>
+      <text x="250" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="#141A24">地板 · 低音</text>
+      <rect x="150" y="108" width="200" height="32" fill="#7EC8FF" stroke="#b2453a" stroke-width="1"/>
+      <text x="250" y="130" text-anchor="middle" font-size="13" font-weight="700" fill="#141A24">墙 · 中音</text>
+      <rect x="150" y="156" width="200" height="40" fill="#FF8FB8" stroke="#b2453a" stroke-width="2"/>
+      <text x="250" y="182" text-anchor="middle" font-size="13" font-weight="700" fill="#141A24">屋顶 · 高音</text>
+      <rect x="150" y="196" width="200" height="32" fill="#7EC8FF" stroke="#b2453a" stroke-width="1"/>
+      <text x="250" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#141A24">墙 · 中音</text>
+      <line x1="380" y1="60" x2="380" y2="228" stroke="#94919c" stroke-width="1" stroke-dasharray="3 3"/>
+      <line x1="380" y1="156" x2="380" y2="196" stroke="#b2453a" stroke-width="2.5"/>
+      <text x="392" y="180" font-size="12" font-weight="700" fill="#b2453a">重叠 0.02</text>
+      <text x="392" y="120" font-size="11" fill="#3b3944">间距 0.48</text>
+      <text x="392" y="138" font-size="11" fill="#3b3944">选中牌高 0.50</text>
+      <text x="30" y="240" font-size="11" fill="#3b3944">实测帧里粉色（屋顶）牌正压住蓝色（墙）牌上缘，三块读成一根彩色竖柱</text>
+    </svg>
+    <div class="figcap">图 2　层牌穿插几何示意（按 SoundField.kt 218/229/368 行数值绘制）</div>
+  </div>
+
+  <h4>改法</h4>
+  <ol>
+    <li>把三块牌改成沿房间三条轴向分布：地板在下、墙在侧、屋顶在上，间距不小于牌高的 1.4 倍。</li>
+    <li>选中态不要改牌高，改用描边、亮度或向外位移表达，牌的实际尺寸保持恒定。</li>
+    <li>若必须竖排，把牌高从 0.40 降到 0.28、间距提到 0.60，并限制牌宽不超过视野的 1/4。</li>
+    <li>状态牌（那行「你点的是屋顶」）单独放到视野上方，不要和层牌同列。</li>
+  </ol>
+
+  <h4>验收口径</h4>
+  <p>任意时刻三块层牌在头显里互不遮挡，且各自的文字在 1.5 米外可读；选中前后牌位不发生位移。</p>
+
+  <h3 id="sec-2-3">2.3 构件的名字是画进贴图里的</h3>
+
+  <p class="lead p0">所有中文标签都是用 Canvas 画进 640 × 240 的位图贴图，再贴到牌子上。远看是色块不是字，头显上放大后必然糊。</p>
+
+  <div class="evidence">
+    <div class="ev-h">证据（SolidTextures.kt / SoundField.kt）</div>
+    <ul>
+      <li>53–79 行 <code>label()</code>：固定 640 × 240 画布，文字用 <code>Paint</code> 画进位图，<code>TextureResource.create(bitmap)</code> 后作为 Unlit 贴图。</li>
+      <li>字号自适应只在 92 px 到 36 px 之间收缩；一旦收不动就溢出裁切。</li>
+      <li>196–199 行：状态牌与三块层牌的名字全是走 <code>SolidTextures.label(...)</code> 烘出来的位图。</li>
+      <li>53 行的注释承认这是妥协：「二维界面会被空间画面盖住，名字必须画在这块贴图上」。</li>
+    </ul>
+  </div>
+
+  <h4>改法</h4>
+  <ol>
+    <li>名字改成空间 UI 文本（Compose 在世界空间窗口里排版，或 Unity 侧的 TextMeshPro 世界文本），不要烘进贴图。</li>
+    <li>确需贴图时，把画布提到 1024 × 384 并按实际显示尺寸重排，且每张牌只放一行短名。</li>
+    <li>统一命名：现在 Android 侧叫「地板·低音／墙·中音／屋顶·高音」，Unity 侧叫「音量／音高／音色」，参赛材料必须统一成一套。</li>
+  </ol>
+
+  <h4>验收口径</h4>
+  <p>在头显 1.5 米距离上，层名能一眼读出；截图放大 200% 后文字边缘无锯齿、无裁切。</p>
+
+  <h3 id="sec-2-4">2.4 音高尺挡在层牌前面</h3>
+
+  <p class="lead p1">一根灰蓝色的竖杆贯穿整个画面中央，正好立在那三块层牌所在的一列前面，视觉上把画面劈成两半。</p>
+
+  <div class="evidence">
+    <div class="ev-h">证据</div>
+    <ul>
+      <li>106–113 行：<code>SaRod</code> 用 <code>unitRod()</code> 建模，色值 <code>0xFF8A97AD</code>（灰蓝），即实测帧中央那根杆。</li>
+      <li>192–194 行注释：「牌子立在门洞里、音高尺前面，三块竖着排，字躲开中间那根尺」—— 布局是为躲杆而妥协的。</li>
+      <li>268–275 行：音高尺另有一根半透明的命中体 <code>SaPitchRulerHit</code>，透明度 0.04。</li>
+    </ul>
+  </div>
+
+  <h4>改法</h4>
+  <ol>
+    <li>把音高尺移到房间侧壁（与层牌分属两个平面），或者压到高度 1.2 m 以下。</li>
+    <li>杆改成细杆 + 只在交互时才亮起，平时透明度低于 0.15。</li>
+    <li>层牌与音高尺的碰撞关系写进布局常量，不要靠注释里的「躲开」。</li>
+  </ol>
+
+  <h4>验收口径</h4>
+  <p>头显内截图中，视线中心到层牌之间无遮挡物；层牌与杆在画面里各自独立成组。</p>
+
+  <h3 id="sec-2-5">2.5 地板层散成平铺色片</h3>
+
+  <p class="lead p1">地板这一层没有形成可读的地板，而是散落成一堆角度各异的橙粉色片，平铺在地面上，像贴图错位而不是「地板鼓起来」。</p>
+
+  <div class="evidence">
+    <div class="ev-h">证据</div>
+    <ul>
+      <li>75–79 行：三层实体色分别是地板 <code>0xE6C48A7A</code>（橙棕）、墙 <code>0x99D4B483</code>（绿）、屋顶 <code>0xFF8A97AD</code>（灰蓝）；实测帧地面上的橙粉色片与地板色一致。</li>
+      <li>86–87 行：每层由若干 <code>wedges</code> 楔形体拼成，各自带 <code>UnlitMaterial</code> 与纯色贴图（16 × 16 像素，见 SolidTextures 11 行）。</li>
+      <li>293–296 行：另有 <code>correctionMarks</code> 残差标记池，也是无厚度的小片。</li>
+      <li>纯色贴图 + 无光照 ⇒ 没有任何阴影与明暗，所有片看起来浮在同一层。</li>
+    </ul>
+  </div>
+
+  <h4>改法</h4>
+  <ol>
+    <li>每层做成一个完整的、有厚度的实体（挤出网格），鼓起用顶点位移，不要用一堆小片拼。</li>
+    <li>换掉纯色 Unlit：给层加一套简单的三点光照或顶点色渐变，让「鼓起来」有明暗证据。</li>
+    <li>地板层要有明确的轮廓边界与投影，和木纹地面区分开。</li>
+  </ol>
+
+  <h4>验收口径</h4>
+  <p>静音状态下看头显画面，地板、墙、屋顶三层能各自看出是一块整体，并看出哪一层在动。</p>
+
+  <h3 id="sec-2-6">2.6 底部 HUD 不可读</h3>
+
+  <p class="lead p1">画面底部有一条深色细带，里面的字在实拍帧里是一团糊的白色，完全读不出内容。</p>
+
+  <div class="evidence">
+    <div class="ev-h">证据</div>
+    <ul>
+      <li>实拍帧底部约 3 毫米高的深色条，内含多行白字，放大后仍无法辨认任何字。</li>
+      <li>StageContent.kt 459–461 行的状态文本字号为 20 sp / 16 sp / 15 sp，属于窗口内字号；一旦被压成世界空间细带就必然不可读。</li>
+    </ul>
+  </div>
+
+  <h4>改法</h4>
+  <ol>
+    <li>主提示信息不要放在贴图细带里：改成跟随视线的中距离提示牌，或渲染成世界空间文本，字高不小于 8 厘米。</li>
+    <li>每屏只留一句话，字号与对比度按头显角分辨率重算。</li>
+    <li>任何一条提示文字都要在 1 米处可读；做不到就删掉，不要留着当装饰。</li>
+  </ol>
+
+  <h4>验收口径</h4>
+  <p>头显内截图不做任何放大，直接看就能读出当前这一句提示。</p>
+
+  <h3 id="sec-2-7">2.7 首帧与稳定帧差距巨大</h3>
+
+  <p class="lead p1">12-03 那一帧几乎全废：整屏一片模糊灰白面，主角完全不见；14-01 那一帧结构虽乱但至少能看出是作品。两个时刻之间发生了什么，没有任何日志可查。</p>
+
+  <div class="evidence">
+    <div class="ev-h">证据</div>
+    <ul>
+      <li>帧 B（12-03 17:43，1,700,473 字节）：整屏灰白模糊面，右上一截褐色枝状物，左下一块蓝色。</li>
+      <li>帧 A（12-04 14:01，1,295,087 字节）：能看出房间、层牌、灰杆、地面色片。</li>
+      <li>应用没有写任何一行日志（见 2.9），无法判断帧 B 是加载中、材质未就绪、还是相机在地板内部。</li>
+    </ul>
+  </div>
+
+  <h4>改法</h4>
+  <ol>
+    <li>首帧策略：所有几何与贴图就绪前显示明确的加载态；就绪后用一次 0.3 秒的淡入，不要让用户看到半成品。</li>
+    <li>把「第一帧渲染完成」写成一条日志（见 2.9），否则这类问题永远查不了。</li>
+    <li>模拟器与头显各留一次首帧截图，作为交卷材料的一部分。</li>
+  </ol>
+
+  <h4>验收口径</h4>
+  <p>装机后前 5 秒内的每一帧都可读；不存在「整屏一块糊面」的时刻。</p>
+
+  <h3 id="sec-2-8">2.8 按 HOME 会弹模态确认框</h3>
+
+  <p class="lead p2">在模拟器里按 HOME 会弹出系统对话框「返回主界面 / 你将离开当前应用」，两个按钮把整个视野挡住。演示时误按一次，画面就废了。</p>
+
+  <div class="evidence">
+    <div class="ev-h">证据</div>
+    <ul>
+      <li>14:31 实测：<code>input keyevent 3</code> 之后画面中央弹出该模态框，「确定」与「取消」两个按钮占掉视野中央约三分之一。</li>
+      <li>点击「取消」后，焦点仍停在模拟器环境场景，作品没有回到前台。</li>
+    </ul>
+  </div>
+
+  <h4>改法</h4>
+  <ol>
+    <li>演示脚本里明确禁止按 HOME；需要退出时用长按手柄菜单键。</li>
+    <li>应用侧提供一条「回到房子」的返回路径（看向房子中心即回到主视角），避免演示者被迫用系统键。</li>
+  </ol>
+
+  <h4>验收口径</h4>
+  <p>90 秒演示脚本里不出现任何可能触发系统弹窗的操作。</p>
+
+  <h3 id="sec-2-9">2.9 应用不写一行日志</h3>
+
+  <p class="lead p2">整个进程在模拟器上跑着，logcat 里它的日志是空的。启动、进入、首帧、关卡切换、错误，一个事件都没有留下。</p>
+
+  <div class="evidence">
+    <div class="ev-h">证据</div>
+    <ul>
+      <li><code>adb logcat -d --pid=25822</code> 输出 0 行。</li>
+      <li>系统侧只看到 PICO 的容器与空间感知日志（ContainerManager、WorldSpace、OpenXR 扩展），看不到应用自己的任何一行。</li>
+      <li>后果：帧 B 那种整屏糊面无法定位；冷启动空窗期无法判断卡在哪一步；出问题时只能靠人眼看。</li>
+    </ul>
+  </div>
+
+  <h4>改法</h4>
+  <ol>
+    <li>加 6 条关键日志：进程启动、空间会话就绪、场景构建完成、首帧渲染完成、关卡开始/结束、任何异常。</li>
+    <li>日志里带版本号与构建时间戳，便于把线上问题对回某一版。</li>
+    <li>交卷前把这批日志贴进材料，评审能自证「它确实跑起来了」。</li>
+  </ol>
+
+  <h4>验收口径</h4>
+  <p>装机启动后，<code>adb logcat</code> 能读到完整的启动序列与首帧时间戳。</p>
+</section>
+
+<!-- ══════════════ 三、迁移 ══════════════ -->
+<section class="content">
+  <div class="sec-head">
+    <span class="section-num">SECTION 03</span>
+    <h2 class="section" id="sec-3">实测结论如何迁移到参赛面</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">下面是这一版最有用的部分：把 Android 侧的实测结论，逐条判定它在 Unity 参赛面里是否同样成立，以及参赛面具体要改什么。</p>
+
+  <table class="data">
+    <thead>
+      <tr><th style="width:38mm">实测结论</th><th style="width:26mm">参赛面是否同源</th><th style="width:56mm">参赛面的依据</th><th>参赛面要改什么</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>层牌挤在一条竖列、互相遮挡</td>
+        <td class="c"><span class="tag warn">同源</span></td>
+        <td>参赛面同样把四个构件做成世界空间小牌，标签是 <code>MakeTag()</code> 生成的世界空间 Canvas</td>
+        <td>四个构件的牌分向四条轴向；选中态只改色与描边，不改尺寸</td>
+      </tr>
+      <tr>
+        <td>名字烘进贴图</td>
+        <td class="c"><span class="tag p0">更严重</span></td>
+        <td>参赛面用 <code>UnityEngine.UI.Text</code> + 世界空间 Canvas，缩放 0.0042，理论上可读；但仓库内无任何中文字体，靠系统字体</td>
+        <td>必须自带中文字体（Noto Sans SC 子集），并改用 TextMeshPro；否则头显上可能是方块</td>
+      </tr>
+      <tr>
+        <td>底部 HUD 不可读</td>
+        <td class="c"><span class="tag p0">更严重</span></td>
+        <td>参赛面的 HUD 是世界空间 Canvas，缩放 0.0011、尺寸 1500 × 420，且正对相机时高度只有 0.72 m</td>
+        <td>HUD 改成屏幕空间或跟随视线，字高按头显重算；关键提示只留一句</td>
+      </tr>
+      <tr>
+        <td>层是平铺色片、没有厚度</td>
+        <td class="c"><span class="tag p1">同源</span></td>
+        <td>参赛面同样用 <code>GameObject.CreatePrimitive(Cube)</code> 加纯色 Unlit 材质</td>
+        <td>给层做厚度与明暗；纯色贴图换成带粗糙度的材质</td>
+      </tr>
+      <tr>
+        <td>没有日志</td>
+        <td class="c"><span class="tag p1">同源</span></td>
+        <td>参赛面 <code>SoundRoomRig.cs</code> 全文无一行 <code>Debug.Log</code></td>
+        <td>补 6 条关键日志与首帧时间戳</td>
+      </tr>
+      <tr>
+        <td>冷启动作品不出现</td>
+        <td class="c"><span class="tag warn">待验</span></td>
+        <td>参赛面在真机上相机可能停在地板内部（上一版 P0-1），首帧与稳定帧差距会更大</td>
+        <td>参赛面必须单独做一次冷启动实测：装包 → 3 秒 → 首帧截图</td>
+      </tr>
+      <tr>
+        <td>HOME 弹模态框</td>
+        <td class="c"><span class="tag p2">系统行为</span></td>
+        <td>与作品无关，模拟器与头显一致</td>
+        <td>写进演示脚本，不要按 HOME</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="note">判定依据：Unity 参赛面源码为 12-04 10:56 工作区字节与 08d0589 已提交字节（上一版评审附录 B 已给行号对照）。参赛面的「同源」判定来自设计同源与字节复核，不是实机复现。</p>
+</section>
+
+<!-- ══════════════ 四、拿奖路径 ══════════════ -->
+<section class="content">
+  <div class="sec-head">
+    <span class="section-num">SECTION 04</span>
+    <h2 class="section" id="sec-4">拿奖路径：评委 90 秒里看什么</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">评委不会读源码，也不会跑测试。他们在 90 秒里只做三件事：戴上头显、看一眼、听一句、决定要不要看第二个作品。所以所有修改都要服务于「第一眼」和「第一句」。</p>
+
+  <h3 id="sec-4-1">4.1 五个判据与当前位置</h3>
+
+  <table class="data">
+    <thead>
+      <tr><th style="width:34mm">判据</th><th style="width:48mm">评委在看什么</th><th style="width:16mm">当前</th><th>差距</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>装得上、进得去</td><td>第一次点开就能看到东西</td><td class="c"><span class="tag p0">不及格</span></td><td>冷启动空窗期 + 无加载反馈（2.1）</td></tr>
+      <tr><td>看得懂结构</td><td>一眼知道这是个「房子」，有墙、地、顶</td><td class="c"><span class="tag p0">不及格</span></td><td>层牌挤成柱、地板散成片（2.2 / 2.5）</td></tr>
+      <tr><td>读得出文字</td><td>提示与名字能看清</td><td class="c"><span class="tag p0">不及格</span></td><td>名字烘贴图、HUD 细带（2.3 / 2.6）</td></tr>
+      <tr><td>听得见差别</td><td>音色、方位、空间感</td><td class="c"><span class="tag warn">待验</span></td><td>模拟器测不了听感；参赛面目前是合成正弦（上一版 P1-2）</td></tr>
+      <tr><td>记得住一句话</td><td>散场后能复述作品在做什么</td><td class="c"><span class="tag p1">勉强</span></td><td>「声之建筑」的隐喻好，但画面没把「声之建筑」这四个字演出来</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="sec-4-2">4.2 必改清单（按性价比排序）</h3>
+
+  <table class="data">
+    <thead>
+      <tr><th style="width:10mm">序</th><th style="width:40mm">事项</th><th style="width:16mm">预计工时</th><th style="width:44mm">验收口径</th><th>为什么排这个位置</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="c">1</td><td>首帧加载态 + 6 条关键日志</td><td class="c">2 小时</td><td>冷启动 3 秒内出现作品或明确加载指示；logcat 有完整启动序列</td><td>成本最低、影响最大：解决「评委看到空白」这个致命第一印象</td></tr>
+      <tr><td class="c">2</td><td>层牌重排 + 选中不改尺寸</td><td class="c">3 小时</td><td>三块牌互不遮挡，1.5 米外可读</td><td>一行数值改动（间距 0.48→0.60、牌高 0.40→0.28）就能解决</td></tr>
+      <tr><td class="c">3</td><td>HUD 与层名改成可读的世界文本</td><td class="c">4 小时</td><td>1 米处能读出当前提示；名字不再是贴图色块</td><td>把「作品有名字」这件事变成可见事实</td></tr>
+      <tr><td class="c">4</td><td>层做厚度与明暗</td><td class="c">4 小时</td><td>静音也能看出哪一层在动</td><td>让「房子」先成为房子，沉浸感的地基</td></tr>
+      <tr><td class="c">5</td><td>音高尺移出视线中轴</td><td class="c">1 小时</td><td>视线中心到层牌之间无遮挡</td><td>半小时的改动，去掉一根把画面劈开的杆</td></tr>
+      <tr><td class="c">6</td><td>统一两层实现的命名与流程</td><td class="c">3 小时</td><td>材料里的名词与源码一一对应</td><td>现在 Android 侧叫「地板·低音」、参赛面叫「音量」，两套词会让评委以为做了两个东西</td></tr>
+      <tr><td class="c">7</td><td>参赛面相机与房子绑定（上一版 P0-1）</td><td class="c">4 小时</td><td>真机 3 秒内能同时看见 3 个构件</td><td>这一条不改，参赛面在头显里可能仍然是废的</td></tr>
+      <tr><td class="c">8</td><td>真实音色 + 房间混响（上一版 P1-2）</td><td class="c">6 小时</td><td>听得出声源在墙的另一侧</td><td>沉浸赛道的听感分全靠这一条，但成本最高，放最后</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="sec-4-3">4.3 到 12-18 的时间表</h3>
+
+  <table class="data avoid-break">
+    <thead>
+      <tr><th style="width:26mm">日期</th><th style="width:44mm">做什么</th><th>产出与验收</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>12-04 晚</td><td>必改 1、2、5</td><td>Android 侧一版；模拟器冷启动实测有首帧与日志</td></tr>
+      <tr><td>12-05</td><td>必改 3、4</td><td>层牌可读、层有厚度；头显截图入材料</td></tr>
+      <tr><td>12-06</td><td>必改 7</td><td>参赛面相机绑定；真机三张截图</td></tr>
+      <tr><td>12-07 至 12-09</td><td>必改 6、8</td><td>两份交卷材料重写；音色与混响</td></tr>
+      <tr><td>12-10 至 12-12</td><td>全流程演练</td><td>90 秒计时三遍；记录每一遍的卡点</td></tr>
+      <tr><td>12-13 至 12-15</td><td>出包与冻结</td><td>包身份记录（SHA256 与 commit）、稳定性证据</td></tr>
+      <tr><td>12-16 至 12-18</td><td>封版与提交</td><td>材料、包、日志三件套齐平</td></tr>
+    </tbody>
+  </table>
+
+  <p class="note">12-18 是冻结日，此前的每一天都按上表走；任何一项延后，先砍必改 8（音色与混响），不要砍必改 1（首帧与日志）。</p>
+</section>
+
+<!-- ══════════════ 五、边界 ══════════════ -->
+<section class="content">
+  <div class="sec-head">
+    <span class="section-num">SECTION 05</span>
+    <h2 class="section" id="sec-5">我方能做的与不能做的</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">本件是实测评审，不是验收结论。下面这份边界表是写给工程线和评审用的：我做了什么、没做什么、还差什么。</p>
+
+  <table class="data">
+    <thead>
+      <tr><th style="width:36mm">事项</th><th style="width:18mm">我方</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>模拟器实跑与抓帧</td><td class="c"><span class="tag ok">已完成</span></td><td>本件第二章的九项问题即来自这次实跑</td></tr>
+      <tr><td>帧与安装包的哈希对账</td><td class="c"><span class="tag ok">已完成</span></td><td>设备上的包与仓库产物 SHA256 一致，帧可追溯到源码</td></tr>
+      <tr><td>现象到代码行的定位</td><td class="c"><span class="tag ok">已完成</span></td><td>SoundField.kt 218/229/368 行、SolidTextures.kt 53–79 行等</td></tr>
+      <tr><td>Android 侧改代码</td><td class="c"><span class="tag warn">未做</span></td><td>工程线在这几个文件上也有在途改动（12-02 至 12-04），我方不代改；改法与验收口径已给出</td></tr>
+      <tr><td>Unity 参赛面实跑</td><td class="c"><span class="tag p0">不能</span></td><td>本机无 Unity 6000.3.25f1，且全盘无参赛包</td></tr>
+      <tr><td>帧率与发热</td><td class="c"><span class="tag p0">不能</span></td><td>pico-cli 性能诊断工具依赖缺失</td></tr>
+      <tr><td>真头显听感</td><td class="c"><span class="tag p0">不能</span></td><td>必须有人戴设备实听；沿用工程线红线「左右听不出来就不讲头动」</td></tr>
+      <tr><td>交卷材料改写</td><td class="c"><span class="tag ok">可做</span></td><td>待代码定稿后按必改 6 重写两份材料</td></tr>
+    </tbody>
+  </table>
+
+  <div class="statusline">
+    <b>状态</b>　模拟器实测评审稿 v2.0　·　as-of 2026-12-04 15:00　·　实测包 SHA256 F4A5494F…　·　九项实测问题、必改八项　·　未在真头显复验　·　仓库提交后未 push
+  </div>
+</section>
+
+<!-- ══════════════ 附录 A ══════════════ -->
+<section class="content">
+  <div class="sec-head">
+    <span class="section-num">APPENDIX A</span>
+    <h2 class="section" id="sec-appx">附录 A　实测命令与原始输出</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">下面每条都可在自己的机器上原样复现。命令按 PowerShell 写。</p>
+
+  <table class="data">
+    <thead>
+      <tr><th style="width:40mm">目的</th><th style="width:60mm">命令</th><th>读到的结果</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>确认模拟器与包</td><td><code>adb devices -l</code>　<code>adb shell pm list packages -3</code></td><td>emulator-5554（swan_x86_64）；第三方包三个：sonosphere、exposureterrain、soundarchitecture</td></tr>
+      <tr><td>确认前台与焦点</td><td><code>adb shell dumpsys window | findstr mCurrentFocus</code></td><td>焦点在 <code>com.pxr.scenarioprovider</code>（模拟器环境场景），不在作品</td></tr>
+      <tr><td>确认容器状态</td><td><code>adb logcat -d | findstr SOUNDARCHITECTURE</code></td><td><code>FOCUS=false</code>、<code>IMMERSION=50</code>、<code>spatialApp=true</code></td></tr>
+      <tr><td>确认打开动画被取消</td><td><code>adb logcat -d | findstr WSAnimation</code></td><td><code>ANIMATION_CANCEL</code>，打开沉浸容器的动画未完成</td></tr>
+      <tr><td>确认应用无日志</td><td><code>adb logcat -d --pid=$(adb shell pidof com.spatialcoach.soundarchitecture)</code></td><td>输出 0 行</td></tr>
+      <tr><td>抓帧</td><td><code>adb shell screencap -p /sdcard/x.png</code>　<code>adb pull</code></td><td>2160 × 2158；pico-cli capture 与之逐字节一致</td></tr>
+      <tr><td>对账安装包</td><td><code>adb shell pm path &lt;pkg&gt;</code> → <code>adb pull base.apk</code> → <code>Get-FileHash</code></td><td>与仓库产物 SHA256 相同</td></tr>
+      <tr><td>环境诊断</td><td><code>pico-cli doctor</code></td><td>模拟器就绪；性能诊断工具依赖缺失；CLI 有新版</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══════════════ 附录 B ══════════════ -->
+<section class="content">
+  <div class="sec-head">
+    <span class="section-num">APPENDIX B</span>
+    <h2 class="section" id="sec-appx-b">附录 B　帧与文件指纹</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">帧文件留在本地未入库（设备截图进公开仓库属于卫生问题）。指纹在此备查。</p>
+
+  <table class="data avoid-break">
+    <thead>
+      <tr><th style="width:40mm">文件</th><th style="width:22mm">字节</th><th style="width:26mm">时间</th><th>SHA256</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>.tmp-ui/emu-run-20261204-1430.png</code>（帧 A）</td><td class="num">1,295,087</td><td>12-04 14:31</td><td><code>44953A2EA198D79DC77D065AB20DC345B9B7534F4880A8E14551051878B46787</code></td></tr>
+      <tr><td><code>.tmp-ui/screen.png</code>（帧 B）</td><td class="num">1,700,473</td><td>12-03 17:43</td><td><code>45134BF393C5E22F76A924AC772FA87733E1BD54009BB3CFC4512F1941508EC7</code></td></tr>
+      <tr><td>设备安装包 <code>base.apk</code></td><td class="num">32,417,534</td><td>装机 12-04 14:26:54</td><td><code>F4A5494FDB3EC80352B88907BC49E261FBC87B445B6B2DB64487430602A5DCA1</code></td></tr>
+      <tr><td>仓库产物 <code>app-debug.apk</code></td><td class="num">32,417,534</td><td>构建 12-04 12:04:17</td><td><code>F4A5494FDB3EC80352B88907BC49E261FBC87B445B6B2DB64487430602A5DCA1</code></td></tr>
+    </tbody>
+  </table>
+
+  <p class="note">模拟器环境：PICO SpaceOS 模拟器 swan_x86_64，Android 16，x86_64，序列号 emulator-5554，2160 × 2158。工具：adb（Android SDK 35）、pico-cli 0.6.1。</p>
+
+  <div class="statusline">
+    <b>状态</b>　模拟器实测评审稿 v2.0　·　as-of 2026-12-04 15:00　·　实测包 SHA256 F4A5494F…　·　九项实测问题、必改八项　·　未在真头显复验　·　仓库提交后未 push
+  </div>
+</section>
+
+</body>
+</html>

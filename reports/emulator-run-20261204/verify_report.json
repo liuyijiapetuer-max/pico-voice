@@ -1,0 +1,146 @@
+{
+  "pdf": "G:\\minimaxworkspace\\pico-sonosphere\\reports\\emulator-run-20261204\\声之建筑-模拟器实测修改意见.pdf",
+  "pages": 14,
+  "page_size_bad": [],
+  "page_size_ok": true,
+  "page_size_sample": {
+    "w": 595.92,
+    "h": 842.88
+  },
+  "extractable_chars_total": 13775,
+  "empty_pages": [],
+  "pages_text_chars": [
+    582,
+    547,
+    1151,
+    1355,
+    1010,
+    1108,
+    1097,
+    997,
+    872,
+    1176,
+    917,
+    958,
+    1133,
+    872
+  ],
+  "named_dests_total": 23,
+  "internal_links_total": 23,
+  "internal_links_sample": [
+    {
+      "page": 2,
+      "target_page": 3
+    },
+    {
+      "page": 2,
+      "target_page": 3
+    },
+    {
+      "page": 2,
+      "target_page": 3
+    },
+    {
+      "page": 2,
+      "target_page": 4
+    },
+    {
+      "page": 2,
+      "target_page": 4
+    },
+    {
+      "page": 2,
+      "target_page": 4
+    },
+    {
+      "page": 2,
+      "target_page": 4
+    },
+    {
+      "page": 2,
+      "target_page": 5
+    },
+    {
+      "page": 2,
+      "target_page": 6
+    },
+    {
+      "page": 2,
+      "target_page": 7
+    },
+    {
+      "page": 2,
+      "target_page": 7
+    },
+    {
+      "page": 2,
+      "target_page": 8
+    }
+  ],
+  "outline_present": true,
+  "outline_top_count": 18,
+  "placeholders_left": 0,
+  "toc_rows": 23,
+  "toc_anchors_without_dest": [],
+  "page_fill": [
+    {
+      "p": "p01.png",
+      "blank_pct": 0.9
+    },
+    {
+      "p": "p02.png",
+      "blank_pct": 14.7
+    },
+    {
+      "p": "p03.png",
+      "blank_pct": 5.3
+    },
+    {
+      "p": "p04.png",
+      "blank_pct": 0.1
+    },
+    {
+      "p": "p05.png",
+      "blank_pct": 15.9
+    },
+    {
+      "p": "p06.png",
+      "blank_pct": 0.1
+    },
+    {
+      "p": "p07.png",
+      "blank_pct": 0.1
+    },
+    {
+      "p": "p08.png",
+      "blank_pct": 0.6
+    },
+    {
+      "p": "p09.png",
+      "blank_pct": 6.1
+    },
+    {
+      "p": "p10.png",
+      "blank_pct": 2.1
+    },
+    {
+      "p": "p11.png",
+      "blank_pct": 27.4
+    },
+    {
+      "p": "p12.png",
+      "blank_pct": 2.2
+    },
+    {
+      "p": "p13.png",
+      "blank_pct": 15.9
+    },
+    {
+      "p": "p14.png",
+      "blank_pct": 56.9
+    }
+  ],
+  "pages_over_33pct_blank": [
+    "p14.png"
+  ]
+}
