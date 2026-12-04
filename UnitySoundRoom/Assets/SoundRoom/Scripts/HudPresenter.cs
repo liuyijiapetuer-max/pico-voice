@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -90,6 +91,64 @@ public sealed class HudPresenter
         tx.rectTransform.offsetMax = Vector2.zero;
         go.AddComponent<BillboardFace>();
         return go.transform;
+    }
+
+    public static GameObject LoadingCard(string line)
+    {
+        var font = Resources.Load<Font>("SoundRoomChinese");
+        var go = new GameObject("加载");
+        var cam = Camera.main;
+        if (cam != null)
+        {
+            go.transform.position = cam.transform.position + cam.transform.forward * 1.1f;
+            go.transform.rotation = Quaternion.LookRotation(go.transform.position - cam.transform.position);
+        }
+        else
+        {
+            go.transform.position = new Vector3(0f, 1.6f, 1.1f);
+        }
+        go.transform.localScale = Vector3.one * 0.001f;
+        var canvas = go.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+        canvas.worldCamera = cam;
+        var rt = go.GetComponent<RectTransform>();
+        rt.sizeDelta = new Vector2(1400f, 240f);
+        var bg = go.AddComponent<Image>();
+        bg.color = new Color(0.04f, 0.05f, 0.08f, 0.94f);
+        var textGo = new GameObject("字", typeof(RectTransform));
+        textGo.transform.SetParent(go.transform, false);
+        var tx = textGo.AddComponent<Text>();
+        tx.font = font;
+        tx.text = line;
+        tx.fontSize = 80;
+        tx.fontStyle = FontStyle.Bold;
+        tx.alignment = TextAnchor.MiddleCenter;
+        tx.color = Color.white;
+        tx.rectTransform.sizeDelta = new Vector2(1320f, 180f);
+        return go;
+    }
+
+    public static IEnumerator FadeOut(GameObject card, float seconds)
+    {
+        if (card == null) yield break;
+        var graphics = card.GetComponentsInChildren<Graphic>(true);
+        var bases = new Color[graphics.Length];
+        for (var i = 0; i < graphics.Length; i++) bases[i] = graphics[i].color;
+        var t = 0f;
+        var span = Mathf.Max(0.05f, seconds);
+        while (t < span)
+        {
+            t += Time.deltaTime;
+            var a = 1f - Mathf.Clamp01(t / span);
+            for (var i = 0; i < graphics.Length; i++)
+            {
+                var c = bases[i];
+                c.a *= a;
+                graphics[i].color = c;
+            }
+            yield return null;
+        }
+        Object.Destroy(card);
     }
 
     public void SetPhase(string value) { if (Phase != null) Phase.text = value; }

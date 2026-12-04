@@ -6,6 +6,7 @@ public sealed class SoundRoomRig : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot()
     {
+        RunLog.Line("进程启动", "after-scene");
         if (Object.FindAnyObjectByType<StoryDirector>() != null) return;
         if (Object.FindAnyObjectByType<SoundRoomRig>() != null) return;
         var go = new GameObject("声之建筑");

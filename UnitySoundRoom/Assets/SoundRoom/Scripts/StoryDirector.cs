@@ -58,30 +58,49 @@ public sealed class StoryDirector : MonoBehaviour
 
     IEnumerator BootAndRun()
     {
+        var loading = HudPresenter.LoadingCard("声之建筑正在搭好");
         var waited = 0f;
         while (Camera.main == null && waited < 1.5f)
         {
             waited += Time.deltaTime;
             yield return null;
         }
-        AudioBank.Load();
-        room = HouseBuilder.Build();
-        var cam = EnsureCamera();
-        reverb = AudioBank.EnsureReverb(cam);
-        rounds = new[]
+        RunLog.Line("空间会话就绪", Camera.main != null ? "camera" : "timeout");
+        Camera cam = null;
+        string fail = null;
+        try
         {
-            new Round { Title = "立柱", Faults = new[] { MemberKind.Rhythm }, Ask = "这一拍晚了。看立柱，把它放回节拍上。" },
-            new Round { Title = "砌墙", Faults = new[] { MemberKind.Pitch }, Ask = "这个音低了。看左墙，把那一层砌回去。" },
-            new Round { Title = "收口", Faults = new[] { MemberKind.Volume, MemberKind.Timbre }, Ask = "一声轻了，一块音色亮了。地板和屋顶都要合上。" }
-        };
-        BuildMembers();
-        hud = new HudPresenter();
-        hud.Build(room, () => relisten = true, () => pull = true, () => demo = true, Begin);
-        for (var i = 0; i < members.Length; i++)
-            members[i].Label = hud.MakeTag(room, members[i].Name, HouseBuilder.VoiceColors[i]);
+            AudioBank.Load();
+            room = HouseBuilder.Build();
+            cam = EnsureCamera();
+            reverb = AudioBank.EnsureReverb(cam);
+            rounds = new[]
+            {
+                new Round { Title = "立柱", Faults = new[] { MemberKind.Rhythm }, Ask = "这一拍晚了。看立柱，把它放回节拍上。" },
+                new Round { Title = "砌墙", Faults = new[] { MemberKind.Pitch }, Ask = "这个音低了。看左墙，把那一层砌回去。" },
+                new Round { Title = "收口", Faults = new[] { MemberKind.Volume, MemberKind.Timbre }, Ask = "一声轻了，一块音色亮了。地板和屋顶都要合上。" }
+            };
+            BuildMembers();
+            hud = new HudPresenter();
+            hud.Build(room, () => relisten = true, () => pull = true, () => demo = true, Begin);
+            for (var i = 0; i < members.Length; i++)
+                members[i].Label = hud.MakeTag(room, members[i].Name, HouseBuilder.VoiceColors[i]);
+        }
+        catch (System.Exception e)
+        {
+            fail = e.GetType().Name + " " + e.Message;
+        }
+        if (fail != null || cam == null)
+        {
+            if (fail != null) RunLog.Line("异常", fail);
+            yield break;
+        }
+        RunLog.Line("场景构建完成", "members=4");
         yield return SeatPlayer(cam);
         ForceOpaqueOnce();
         ready = true;
+        RunLog.Line("首帧渲染完成", "");
+        yield return HudPresenter.FadeOut(loading, 0.3f);
         Begin();
     }
 
@@ -239,6 +258,7 @@ public sealed class StoryDirector : MonoBehaviour
 
     IEnumerator PlayRound(Round current, int id)
     {
+        RunLog.Line("关卡开始", current.Title);
         hud.SetPhase(current.Title);
         RefreshProgress(current);
         yield return SeatAll(0.35f);
@@ -292,6 +312,7 @@ public sealed class StoryDirector : MonoBehaviour
         }
         if (id != runId) yield break;
         hud.SetStatus(current.Title + "合上了。");
+        RunLog.Line("关卡结束", current.Title);
         yield return new WaitForSeconds(0.7f);
     }
 
@@ -319,6 +340,7 @@ public sealed class StoryDirector : MonoBehaviour
 
     IEnumerator Finale(int id)
     {
+        RunLog.Line("关卡开始", "合龙");
         hud.SetProgress("合龙");
         hud.SetPhase("四声同时");
         hud.SetStatus("墙、柱、地、顶都在原位。听它们一起响。");
@@ -330,6 +352,7 @@ public sealed class StoryDirector : MonoBehaviour
             AudioBank.Play(members[i], false);
         sounding = -2;
         hud.SetStatus("房子合上了。这一句是你放回去的。按 R 再来一遍。");
+        RunLog.Line("关卡结束", "合龙");
         yield return new WaitForSeconds(2.2f);
         sounding = -1;
         while (id == runId)
