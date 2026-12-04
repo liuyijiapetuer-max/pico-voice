@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>声之建筑 · 修改意见（评审稿 v1.0）</title>
+<style>
+  @page { size: A4 portrait; margin: 16mm 13mm 14mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  :root {
+    --ink:      #16151a;
+    --ink-2:    #3b3944;
+    --ink-3:    #6a6773;
+    --ink-4:    #94919c;
+    --hairline: #e3dfd6;
+    --rule:     #d2ccc0;
+    --surface:  #ffffff;
+    --mute:     #f4f1eb;
+    --accent:   #a35f00;
+    --amber:    #e8a020;
+    --teal:     #1f7a63;
+    --rose:     #b2453a;
+    --slate:    #3e5c76;
+    --p0:       #b2453a;
+    --p1:       #a35f00;
+    --p2:       #5a6472;
+    --cover-1:  #12111a;
+    --cover-2:  #1e1b27;
+    --cover-3:  #2b2331;
+    --font-d:   Georgia, "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif;
+  }
+
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC",
+                 "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC",
+                 "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink); background: var(--surface);
+    font-size: 10pt; line-height: 1.66;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page-break { page-break-after: always; }
+  .avoid-break { page-break-inside: avoid; }
+
+  /* ── 封面 ─────────────────────────────────────────────── */
+  .cover {
+    min-height: 258mm;
+    background:
+      radial-gradient(circle at 80% 14%, rgba(232,160,32,0.24), transparent 56%),
+      radial-gradient(circle at 10% 86%, rgba(178,69,58,0.18), transparent 54%),
+      linear-gradient(140deg, var(--cover-1) 0%, var(--cover-2) 52%, var(--cover-3) 100%);
+    color: #f7f3ea; padding: 24mm 16mm 16mm; position: relative; overflow: hidden;
+    page-break-after: always;
+    border: 1px solid rgba(232,160,32,0.28);
+  }
+  .cover .frame { position: absolute; inset: 7mm; border: 0.6pt solid rgba(232,160,32,0.33); }
+  .cover .sq { position: absolute; width: 6.5mm; height: 6.5mm; border: 1.1pt solid var(--amber); }
+  .cover .sq.tl { top: 5mm; left: 5mm; border-right: 0; border-bottom: 0; }
+  .cover .sq.tr { top: 5mm; right: 5mm; border-left: 0; border-bottom: 0; }
+  .cover .sq.bl { bottom: 5mm; left: 5mm; border-right: 0; border-top: 0; }
+  .cover .sq.br { bottom: 5mm; right: 5mm; border-left: 0; border-top: 0; }
+  .cover-tag {
+    display: inline-block; padding: 5px 13px; border: 1px solid rgba(232,160,32,0.55);
+    border-radius: 18px; font-size: 9pt; letter-spacing: 2.2px; color: var(--amber);
+    position: relative; z-index: 2;
+  }
+  .cover h1 {
+    font-family: var(--font-d);
+    font-size: 38pt; font-weight: 700; margin: 22px 0 12px; line-height: 1.18;
+    position: relative; z-index: 2;
+  }
+  .cover h1 em { font-style: normal; color: var(--amber); }
+  .cover .subtitle {
+    font-size: 12pt; color: rgba(247,243,234,0.82); max-width: 148mm;
+    line-height: 1.78; position: relative; z-index: 2; margin: 0 0 7px;
+  }
+  .cover .lede {
+    font-size: 9.6pt; color: rgba(247,243,234,0.62); max-width: 150mm;
+    line-height: 1.72; position: relative; z-index: 2; margin: 0;
+  }
+  .cover-meta {
+    position: absolute; bottom: 15mm; left: 16mm; right: 16mm;
+    display: flex; justify-content: space-between; align-items: flex-end; z-index: 2;
+    border-top: 0.6pt solid rgba(232,160,32,0.26); padding-top: 6mm;
+  }
+  .meta-stats { display: flex; gap: 24px; }
+  .meta-stat .num { font-size: 24pt; font-weight: 700; color: var(--amber); line-height: 1; }
+  .meta-stat .lbl { font-size: 8.4pt; color: rgba(247,243,234,0.62); margin-top: 5px; letter-spacing: 0.8px; }
+  .cover-info { text-align: right; color: rgba(247,243,234,0.62); font-size: 8.8pt; line-height: 1.9; }
+  .cover-verdict {
+    position: absolute; left: 16mm; right: 16mm; top: 132mm; z-index: 2;
+    border-left: 2.2pt solid var(--p0); padding: 4mm 0 4mm 6mm;
+    background: rgba(178,69,58,0.10);
+  }
+  .cover-verdict .vk { font-size: 8.6pt; letter-spacing: 2px; color: #e08a7f; }
+  .cover-verdict .vt { font-size: 12.5pt; font-weight: 700; color: #f7f3ea; margin-top: 3mm; line-height: 1.6; }
+
+  /* ── 目录 ─────────────────────────────────────────────── */
+  .toc { margin-top: 2mm; }
+  .toc-row {
+    display: flex; align-items: baseline; gap: 6px;
+    text-decoration: none; color: var(--ink); padding: 5px 0;
+    border-bottom: 0.5pt dotted var(--rule);
+  }
+  .toc-row .n { font-size: 8.5pt; color: var(--accent); font-weight: 700; min-width: 20mm; letter-spacing: 0.5px; }
+  .toc-row .t { font-size: 10.6pt; font-weight: 600; }
+  .toc-row .dots { flex: 1; border-bottom: 0.5pt dotted var(--rule); margin: 0 4px; transform: translateY(-3px); }
+  .toc-row .pg { font-size: 9.5pt; color: var(--ink-3); font-variant-numeric: tabular-nums; min-width: 8mm; text-align: right; }
+  .toc-row.sub { padding-left: 20mm; border-bottom: 0.5pt dotted #efece5; }
+  .toc-row.sub .n { min-width: 0; }
+  .toc-row.sub .t { font-size: 9.8pt; font-weight: 500; color: var(--ink-2); }
+  .toc-row.sub .pg { font-size: 9pt; }
+  .toc-sec-title { font-family: var(--font-d); font-size: 15pt; font-weight: 700; margin: 0 0 9px; }
+
+  /* ── 章节 ─────────────────────────────────────────────── */
+  h2.section {
+    font-family: var(--font-d); font-size: 20pt; font-weight: 700;
+    margin: 0 0 3px; color: var(--ink); letter-spacing: -0.3px; page-break-after: avoid;
+  }
+  .section-num {
+    display: inline-block; font-size: 9pt; font-weight: 700; color: var(--accent);
+    letter-spacing: 2.6px; margin-bottom: 6px;
+  }
+  .section-line { height: 1.4pt; background: var(--accent); width: 42mm; margin: 0 0 5mm; }
+  .sec-head { page-break-inside: avoid; }
+  h3 { font-size: 12.4pt; font-weight: 700; margin: 7mm 0 2.5mm; color: var(--ink); page-break-after: avoid; }
+  h4 { font-size: 10.4pt; font-weight: 700; margin: 4.5mm 0 1.5mm; color: var(--ink-2); page-break-after: avoid; }
+  p { margin: 0 0 2.6mm; }
+  .lead {
+    font-size: 10.6pt; font-weight: 700; color: var(--ink);
+    background: var(--mute); border-left: 2.4pt solid var(--accent);
+    padding: 2.6mm 4mm; margin: 0 0 4.5mm; line-height: 1.6;
+  }
+  .lead.p0 { border-left-color: var(--p0); }
+  .lead.p1 { border-left-color: var(--p1); }
+  .lead.p2 { border-left-color: var(--p2); }
+  ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin-bottom: 1.4mm; }
+  code, .mono {
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-size: 8.6pt; background: var(--mute); padding: 0.4mm 1.2mm; border-radius: 2px;
+    color: #3a3128; word-break: break-all;
+  }
+  .evidence {
+    background: #fbfaf7; border: 0.5pt solid var(--hairline);
+    padding: 3mm 4mm; margin: 2.5mm 0 3.5mm; page-break-inside: avoid;
+  }
+  .evidence .ev-h {
+    font-size: 8.4pt; font-weight: 700; letter-spacing: 1.4px;
+    color: var(--ink-4); margin-bottom: 2mm;
+  }
+  .evidence ul { margin: 0; padding-left: 5mm; }
+  .evidence li { margin-bottom: 1.2mm; font-size: 9.2pt; line-height: 1.6; }
+
+  /* ── 表格 ─────────────────────────────────────────────── */
+  table.data {
+    width: 100%; border-collapse: collapse; margin: 2.5mm 0 4mm;
+    font-size: 9pt; line-height: 1.52; page-break-inside: auto;
+  }
+  table.data.avoid-break { page-break-inside: avoid; }
+  table.data thead { display: table-header-group; }
+  table.data tr { page-break-inside: avoid; }
+  table.data th {
+    background: #efece5; color: var(--ink); font-weight: 700; text-align: left;
+    padding: 2.1mm 2.4mm; border-bottom: 0.8pt solid var(--rule);
+    border-top: 0.5pt solid var(--rule); font-size: 8.8pt; letter-spacing: 0.4px;
+  }
+  table.data td {
+    padding: 1.9mm 2.4mm; border-bottom: 0.5pt solid var(--hairline); vertical-align: top;
+  }
+  table.data tbody tr:nth-child(even) { background: #fbfaf7; }
+  table.data td.c { text-align: center; }
+  table.data td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tag {
+    display: inline-block; padding: 0.4mm 2mm; border-radius: 8px;
+    font-size: 7.8pt; font-weight: 700; letter-spacing: 0.5px; color: #fff;
+  }
+  .tag.p0 { background: var(--p0); }
+  .tag.p1 { background: var(--p1); }
+  .tag.p2 { background: var(--p2); }
+  .tag.ok { background: var(--teal); }
+  .tag.warn { background: var(--slate); }
+
+  .note {
+    font-size: 8.8pt; color: var(--ink-3); line-height: 1.6;
+    border-top: 0.5pt solid var(--hairline); padding-top: 2.4mm; margin-top: 4mm;
+  }
+  .statusline {
+    margin-top: 4mm; border-top: 1.2pt solid var(--ink); padding-top: 2.2mm;
+    font-size: 8.6pt; color: var(--ink-2); line-height: 1.6;
+  }
+  .statusline b { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ 封面 ══════════════ -->
+<section class="cover">
+  <div class="frame"></div>
+  <div class="sq tl"></div><div class="sq tr"></div><div class="sq bl"></div><div class="sq br"></div>
+  <div class="cover-tag">PICO SPACE PROGRAM 2026 · 最佳沉浸内容创作</div>
+  <h1>声之建筑<br><em>当前实现的修改意见</em></h1>
+  <p class="subtitle">对 <b>UnitySoundRoom/</b> 参赛面的离线工程评审。逐条给出现象、字节级证据、可执行改法与验收口径。</p>
+  <p class="lede">评审对象为 2026-12-04 12:00 之前的工作区字节（含工程线在途未提交版本）与 08d0589 已提交版本。本机没有 Unity 6000.3.25f1 编辑器，全部结论来自静态实读，未在头显实机复验。</p>
+
+  <div class="cover-verdict">
+    <div class="vk">总评</div>
+    <div class="vt">现在这一版不能交。三项 P0 里两项会让画面在头显里直接不可读，另一项会让交卷材料描述一个不存在的游戏。</div>
+  </div>
+
+  <div class="cover-meta">
+    <div class="meta-stats">
+      <div class="meta-stat"><div class="num">3</div><div class="lbl">P0 必改</div></div>
+      <div class="meta-stat"><div class="num">5</div><div class="lbl">P1 应改</div></div>
+      <div class="meta-stat"><div class="num">6</div><div class="lbl">P2 宜改</div></div>
+      <div class="meta-stat"><div class="num">0</div><div class="lbl">已验证设备证据</div></div>
+    </div>
+    <div class="cover-info">
+      评审稿 v1.0<br>
+      as-of 2026-12-04 12:00<br>
+      未 push · 未在头显复验
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ 目录 ══════════════ -->
+<section class="content page-break">
+  <div class="section-line"></div>
+  <div class="toc-sec-title">目录</div>
+  <div class="toc">
+    <a class="toc-row" href="#sec-1"><span class="n">一</span><span class="t">总体结论</span><span class="dots"></span><span class="pg">{{P:sec-1}}</span></a>
+    <a class="toc-row sub" href="#sec-1-1"><span class="t">1.1 问题分布</span><span class="dots"></span><span class="pg">{{P:sec-1-1}}</span></a>
+    <a class="toc-row sub" href="#sec-1-2"><span class="t">1.2 交卷可行性判定</span><span class="dots"></span><span class="pg">{{P:sec-1-2}}</span></a>
+    <a class="toc-row" href="#sec-2"><span class="n">二</span><span class="t">评审依据与口径</span><span class="dots"></span><span class="pg">{{P:sec-2}}</span></a>
+    <a class="toc-row sub" href="#sec-2-1"><span class="t">2.1 评审对象与时点</span><span class="dots"></span><span class="pg">{{P:sec-2-1}}</span></a>
+    <a class="toc-row sub" href="#sec-2-2"><span class="t">2.2 证据清单</span><span class="dots"></span><span class="pg">{{P:sec-2-2}}</span></a>
+    <a class="toc-row sub" href="#sec-2-3"><span class="t">2.3 本次评审覆盖不到的部分</span><span class="dots"></span><span class="pg">{{P:sec-2-3}}</span></a>
+    <a class="toc-row" href="#sec-3"><span class="n">三</span><span class="t">P0：先改这三项，否则不能交</span><span class="dots"></span><span class="pg">{{P:sec-3}}</span></a>
+    <a class="toc-row sub" href="#sec-3-1"><span class="t">3.1 P0-1 真机上相机与房子没有绑定关系</span><span class="dots"></span><span class="pg">{{P:sec-3-1}}</span></a>
+    <a class="toc-row sub" href="#sec-3-2"><span class="t">3.2 P0-2 交卷材料描述的是另一个游戏</span><span class="dots"></span><span class="pg">{{P:sec-3-2}}</span></a>
+    <a class="toc-row sub" href="#sec-3-3"><span class="t">3.3 P0-3 参赛包不可复现，包身份还是模板默认</span><span class="dots"></span><span class="pg">{{P:sec-3-3}}</span></a>
+    <a class="toc-row" href="#sec-4"><span class="n">四</span><span class="t">P1：影响内容质量与稳定性</span><span class="dots"></span><span class="pg">{{P:sec-4}}</span></a>
+    <a class="toc-row sub" href="#sec-4-1"><span class="t">4.1 P1-1 材质运行时现场造，退化时整间房半透明</span><span class="dots"></span><span class="pg">{{P:sec-4-1}}</span></a>
+    <a class="toc-row sub" href="#sec-4-2"><span class="t">4.2 P1-2 房间里没有混响，四声部是测试正弦</span><span class="dots"></span><span class="pg">{{P:sec-4-2}}</span></a>
+    <a class="toc-row sub" href="#sec-4-3"><span class="t">4.3 P1-3 中文靠系统字体，头显上可能全是方块</span><span class="dots"></span><span class="pg">{{P:sec-4-3}}</span></a>
+    <a class="toc-row sub" href="#sec-4-4"><span class="t">4.4 P1-4 瞄准判定没有死区、没有遮挡</span><span class="dots"></span><span class="pg">{{P:sec-4-4}}</span></a>
+    <a class="toc-row sub" href="#sec-4-5"><span class="t">4.5 P1-5 失声的「音量」构件沉到地板下面看不见</span><span class="dots"></span><span class="pg">{{P:sec-4-5}}</span></a>
+    <a class="toc-row" href="#sec-5"><span class="n">五</span><span class="t">P2：工程质量与可维护性</span><span class="dots"></span><span class="pg">{{P:sec-5}}</span></a>
+    <a class="toc-row" href="#sec-6"><span class="n">六</span><span class="t">整改顺序建议</span><span class="dots"></span><span class="pg">{{P:sec-6}}</span></a>
+    <a class="toc-row" href="#sec-7"><span class="n">七</span><span class="t">我方能做的与不能做的</span><span class="dots"></span><span class="pg">{{P:sec-7}}</span></a>
+    <a class="toc-row" href="#sec-appx"><span class="n">附</span><span class="t">附录 A 取证明细</span><span class="dots"></span><span class="pg">{{P:sec-appx}}</span></a>
+    <a class="toc-row" href="#sec-appx-b"><span class="n">附 B</span><span class="t">附录 B 行号对照</span><span class="dots"></span><span class="pg">{{P:sec-appx-b}}</span></a>
+    <a class="toc-row" href="#sec-appx-c"><span class="n">附 C</span><span class="t">附录 C 复现与验收命令</span><span class="dots"></span><span class="pg">{{P:sec-appx-c}}</span></a>
+  </div>
+</section>
+
+<!-- ══════════════ 一、总体结论 ══════════════ -->
+<section class="content">
+  <div class="sec-head">
+    <span class="section-num">SECTION 01</span>
+    <h2 class="section" id="sec-1">总体结论</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead p0">这一版的问题不是「打磨不够」，而是结构性的：真机上人和房子之间没有绑定关系，材质策略会在真机退化成交互不可读的半透明画面，交卷材料讲的又是旧版玩法。三项 P0 不改，任何后续打磨都没有意义。</p>
+
+  <p>证据的来源是三个可实读的字节集合：工作区未提交的 <code>UnitySoundRoom/Assets/SoundRoom/Scripts/SoundRoomRig.cs</code>（880 行、32,763 字节、2026-12-04 10:56 写入）、场景文件 <code>Assets/Scenes/SampleScene.unity</code>、以及仓库根目录的两份交卷材料。除此之外没有可用的设备证据：仓库里没有任何参赛包、没有任何设备启动日志、没有头显验收记录。</p>
+
+  <h3 id="sec-1-1">1.1 问题分布</h3>
+
+  <table class="data">
+    <thead>
+      <tr><th style="width:14mm">级别</th><th style="width:52mm">问题</th><th style="width:62mm">直接后果</th><th>判定依据强度</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="c"><span class="tag p0">P0-1</span></td><td>真机上相机与房子没有绑定关系</td><td>头显里看不到房子，画面不可读</td><td>源码与场景字节直读，已确认</td></tr>
+      <tr><td class="c"><span class="tag p0">P0-2</span></td><td>交卷材料描述的是旧版玩法</td><td>路演讲的东西和头显里看到的不一致</td><td>两份材料与当前源码逐项比对，已确认</td></tr>
+      <tr><td class="c"><span class="tag p0">P0-3</span></td><td>参赛包不可复现，包身份是模板默认</td><td>评审侧无法确定装哪个包；设备上显示「Unity OpenXR」</td><td>脚本、ProjectSettings 与文件系统实读，已确认</td></tr>
+      <tr><td class="c"><span class="tag p1">P1-1</span></td><td>材质运行时现场造，退化时整间房半透明</td><td>画面糊成一片；每帧材质报错</td><td>源码直读，已确认存在该路径</td></tr>
+      <tr><td class="c"><span class="tag p1">P1-2</span></td><td>房间里没有混响，四声部是测试正弦</td><td>听感是干涩测试音，没有房间感</td><td>全仓实读无混音与混响资产，已确认</td></tr>
+      <tr><td class="c"><span class="tag p1">P1-3</span></td><td>中文靠系统字体，仓库无字体文件</td><td>头显上提示可能全是方块</td><td>源码与仓库实读，按高概率风险给出</td></tr>
+      <tr><td class="c"><span class="tag p1">P1-4</span></td><td>瞄准判定没有死区与遮挡</td><td>站定不动也会乱跳高亮；抢选远处构件</td><td>源码直读，已确认</td></tr>
+      <tr><td class="c"><span class="tag p1">P1-5</span></td><td>失声的「音量」构件沉到地板下面</td><td>第三关不可解</td><td>坐标与地面板尺寸推算，已确认</td></tr>
+      <tr><td class="c"><span class="tag p2">P2-1</span></td><td>单文件 880 行承担全部逻辑</td><td>无法单测，无法替换任一部件</td><td>源码结构实读</td></tr>
+      <tr><td class="c"><span class="tag p2">P2-2</span></td><td>雾与 Unlit 材质混用</td><td>雾对房间无效，画面发灰另有原因</td><td>源码与着色器实读</td></tr>
+      <tr><td class="c"><span class="tag p2">P2-3</span></td><td><code>Begin()</code> 判空条件写错</td><td>可能在房子建完前启动流程协程</td><td>源码直读</td></tr>
+      <tr><td class="c"><span class="tag p2">P2-4</span></td><td>黑屏兜底靠 12 秒轮询改相机</td><td>前 12 秒持续改相机状态</td><td>源码直读</td></tr>
+      <tr><td class="c"><span class="tag p2">P2-5</span></td><td>自动转台靠设备型号字符串</td><td>换机型或改设备名就失效</td><td>源码直读</td></tr>
+      <tr><td class="c"><span class="tag p2">P2-6</span></td><td>设备截图等未跟踪文件未进忽略表</td><td>一次全量暂存就会把设备截图带进公开仓库</td><td>仓库状态实读</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="sec-1-2">1.2 交卷可行性判定</h3>
+
+  <p class="lead">按当前状态提交，评审在头显里看到的极可能是一屏无法辨认的画面，而材料里讲的是另一个玩法。这两条任一成立，都是直接失分项。</p>
+
+  <table class="data avoid-break">
+    <thead>
+      <tr><th style="width:38mm">交付项</th><th style="width:26mm">当前状态</th><th>判定</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>参赛包</td><td class="c"><span class="tag p0">不存在</span></td><td>仓库内无 .apk、无 SHA256、无包身份记录；构建脚本写死 <code>D:\pico\builds</code>，该路径在本机不存在</td></tr>
+      <tr><td>提交说明</td><td class="c"><span class="tag p0">过时</span></td><td>描述的是「听参考 / 再听自己」的旧版交互，当前源码里已不存在这两个按钮</td></tr>
+      <tr><td>路演脚本</td><td class="c"><span class="tag p0">过时</span></td><td>写「三句走完：单音、四音、短句」，当前实现是三关（立柱 / 砌墙 / 收口）</td></tr>
+      <tr><td>头显实机表现</td><td class="c"><span class="tag p0">无证据</span></td><td>工程线自设红线「真机头动尚未复核」「左右听不出来就不讲头动」，本次评审也无法代验</td></tr>
+      <tr><td>房间视觉</td><td class="c"><span class="tag p0">高风险</span></td><td>相机与房子无绑定关系，加上材质退化路径，第一眼观感不可控</td></tr>
+    </tbody>
+  </table>
+
+  <p class="note">说明：本件是工程评审，不是验收结论。凡标注「已确认」的条目均可由附录 A 的命令复现；标注「高概率风险」的条目需要在头显上取一次截图或日志才能定性。</p>
+</section>
+
+<!-- ══════════════ 二、评审依据 ══════════════ -->
+<section class="content">
+  <div class="sec-head">
+    <span class="section-num">SECTION 02</span>
+    <h2 class="section" id="sec-2">评审依据与口径</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <h3 id="sec-2-1">2.1 评审对象与时点</h3>
+
+  <p class="lead">以下表格是本件全部行号与结论的坐标系。工程线仍在改同一批文件，行号会随其提交漂移，引用时必须带这份 as-of。</p>
+
+  <table class="data">
+    <thead>
+      <tr><th style="width:52mm">对象</th><th style="width:46mm">版本与时点</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>仓库 HEAD</td><td><code>c330e0f</code>（12-04 10:35）</td><td>参赛面切换登记；本地领先 origin/main 一个提交，未 push</td></tr>
+      <tr><td><code>SoundRoomRig.cs</code></td><td>工作区未提交版（12-04 10:56 写入）</td><td>880 行、32,763 字节；工程线整篇重写，差异 +648 / −569 行</td></tr>
+      <tr><td><code>SoundRoomRig.cs</code></td><td>已提交版 <code>08d0589</code>（12-03 17:01）</td><td>本次评审同时对照该版本，确认 P0-1 在两个版本都成立</td></tr>
+      <tr><td><code>SampleScene.unity</code></td><td>工作区未提交版</td><td>相机层级与灯光变换的字节来源</td></tr>
+      <tr><td>两份交卷材料</td><td>12-03 17:13 写入</td><td><code>提交说明.md</code> 567 字节、<code>路演脚本-90秒.md</code> 472 字节</td></tr>
+      <tr><td>设备截图</td><td>12-03 17:43</td><td><code>.tmp-ui/screen.png</code>，2160 × 2158，1.7 MB；未入库，未获工程线确认对应哪一次运行</td></tr>
+      <tr><td>Unity 编辑器</td><td>本机未安装</td><td><code>C:\Program Files\Unity\Hub\Editor</code> 不存在；安装日志为 0 字节</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="sec-2-2">2.2 证据清单</h3>
+
+  <table class="data">
+    <thead>
+      <tr><th style="width:38mm">结论</th><th style="width:60mm">证据来源</th><th>强度</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>真机不设相机位姿</td><td><code>SoundRoomRig.cs</code> 496–502 行（工作区版）、196–198 行（08d0589 版）</td><td>确定</td></tr>
+      <tr><td>房子挂世界原点</td><td><code>SoundRoomRig.cs</code> 104 行 <code>room = new GameObject("房子").transform;</code>，无父节点</td><td>确定</td></tr>
+      <tr><td>真机相机高 1.1176 m</td><td><code>SampleScene.unity</code> 182 行（相机 0,0,0）、147 行（Camera Offset 0,1.1176,0）、418 行（XR Origin 0,0,0）</td><td>确定</td></tr>
+      <tr><td>字体全部依赖操作系统</td><td><code>SoundRoomRig.cs</code> 775–789 行；仓库内 .ttf / .otf / .fontsettings 实测数量为 0</td><td>确定（风险需实机定性）</td></tr>
+      <tr><td>没有混响与混音</td><td>全仓 Unity 侧检索无 AudioMixer、AudioReverbFilter、AudioMixerSnapshot</td><td>确定</td></tr>
+      <tr><td>自定义着色器未列入常驻</td><td><code>ProjectSettings/GraphicsSettings.asset</code> 的 <code>m_AlwaysIncludedShaders</code> 中无 SoundRoom 条目；仓库无引用该着色器的 .mat 资产</td><td>确定（是否被剥离需查包）</td></tr>
+      <tr><td>参赛包不在仓库</td><td><code>ContestBuild.cs</code> 12 行、<code>CapturePreview.cs</code> 9 行写死 <code>D:\pico</code>；该盘符在本机不存在</td><td>确定</td></tr>
+      <tr><td>设备应用名是模板默认</td><td><code>ProjectSettings.asset</code>：<code>companyName: DefaultCompany</code>、<code>productName: Unity OpenXR</code></td><td>确定</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="sec-2-3">2.3 本次评审覆盖不到的部分</h3>
+
+  <ul>
+    <li><b>头显实机表现</b>：本机没有 Unity 6000.3.25f1，构建、装机、跑稳定性、真机渲染都做不了。凡是需要头显才能定性的结论，本件一律标注为待验。</li>
+    <li><b>听感</b>：左右声源方向是否成立，必须有人戴着设备实听。工程线已自设红线「左右听不出来就不讲头动」，本件沿用该口径，不替它下结论。</li>
+    <li><b>帧率与发热</b>：没有构建产物，无法跑 30 分钟稳定性，Android 侧那套 30 分钟稳定性证据不适用于本次参赛面。</li>
+    <li><b>工程线在途改动</b>：<code>SoundRoomRig.cs</code>、四个 Kotlin 文件均未提交，本件对这些文件的行号随时可能失效。</li>
+  </ul>
+</section>
+
+<!-- ══════════════ 三、P0 ══════════════ -->
+<section class="content">
+  <div class="sec-head">
+    <span class="section-num">SECTION 03</span>
+    <h2 class="section" id="sec-3">P0：先改这三项，否则不能交</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <h3 id="sec-3-1">3.1 P0-1 真机上相机与房子没有绑定关系</h3>
+
+  <p class="lead p0">编辑器里能看的画面在头显里不成立：代码只给「非设备」分支设过相机位姿，而房子被钉在世界原点，两者之间没有任何代码建立的关联。</p>
+
+  <h4>现象</h4>
+  <p>在编辑器或手机上预览，相机被放在 <code>(0, 1.6, 0)</code> 正对房子，画面成立。在 PICO 真机上，相机位姿完全由 OpenXR 的房间级定位给出，而房子建在世界原点不动。两者的相对位置没有任何代码定义，结果是玩家可能站在房外、侧面，或者离房子几米远。</p>
+
+  <div class="evidence">
+    <div class="ev-h">字节证据（工作区版 SoundRoomRig.cs，as-of 12-04 10:56）</div>
+    <ul>
+      <li>104 行：<code>room = new GameObject("房子").transform;</code>　房子是普通 GameObject，没有挂到 XR Origin 下，恒定在世界原点。</li>
+      <li>496–502 行：<code>var cam = EnsureCamera();</code> 之后只有 <code>if (!XRSettings.isDeviceActive)</code> 分支里写 <code>cam.transform.position = new Vector3(0f, 1.6f, 0f);</code>。真机走 else 分支，相机保持场景默认。</li>
+      <li>544、585、657 行：地面、构件、HUD 全部 <code>SetParent(room, false)</code>，坐标是相对世界原点。</li>
+      <li>516 行：地面板 local <code>(0, 0, 2.7)</code>，尺寸 <code>(4.4, 0.08, 3.6)</code>，覆盖 x ∈ [−2.2, 2.2]、z ∈ [0.9, 4.5]。</li>
+      <li>SampleScene.unity：Main Camera localPosition <code>(0, 0, 0)</code>（182 行），父节点 Camera Offset <code>(0, 1.1176, 0)</code>（147 行），祖父节点 XR Origin (VR) <code>(0, 0, 0)</code>（418 行）。真机相机高度 = 设备定位给出的地面 + 1.1176 m。</li>
+      <li>08d0589 已提交版同样只在 <code>!isDeviceActive</code> 分支设 <code>cam.transform.position = new Vector3(0f, 1.58f, -2.5f);</code>（196–198 行）。该问题在两个版本都成立。</li>
+    </ul>
+  </div>
+
+  <h4>改法</h4>
+  <ol>
+    <li>建立单一归属：把房子挂到 XR Origin 下（<code>room</code> 建成 XR Origin 的子节点），或反过来把 XR Origin 挂进房子。二选一，不要两处各写一半。</li>
+    <li>补真机入场位姿：进屋 1.5 秒内把玩家送到房子中心、相机高度 1.6 m、视线朝 +Z，与编辑器分支保持同一套预期。</li>
+    <li>把「地面在 y = 0」从世界原点解耦，改为以玩家脚下为 0，避免全空间模式下地面错层。</li>
+    <li>把近侧敞开改成有门框或门洞，玩家一眼能判断自己在房间里。</li>
+  </ol>
+
+  <h4>验收口径</h4>
+  <p>真机启动 3 秒后的截图必须能同时辨认至少 3 个构件和一条中文提示；进门、砌墙、收口三个阶段各取 1 张头显内截图存档，作为参赛包的一部分。</p>
+
+  <h3 id="sec-3-2">3.2 P0-2 交卷材料描述的是另一个游戏</h3>
+
+  <p class="lead p0">仓库根目录的两份交卷材料讲的是旧版玩法，评审按材料准备，评委在头显里看到的却不是讲的东西。</p>
+
+  <div class="evidence">
+    <div class="ev-h">字节证据</div>
+    <ul>
+      <li><code>提交说明.md</code>：「点『听参考』和『再听自己』，偏的声部离位」。当前源码里已没有这两个按钮。</li>
+      <li><code>路演脚本-90秒.md</code>：「三句走完：单音、四音、短句」。当前实现是三关：立柱、砌墙、收口（SoundRoomRig.cs 107–110 行）。</li>
+      <li>当前实现的构件映射：音高 = 墙层（555 行）、节奏 = 柱（560 行）、音量 = 地板（565 行）、音色 = 屋顶（570 行）。</li>
+      <li>当前实现的按钮：再听、放回这块、演示本关、从头（699–702 行）；HUD 提示为「右键转头　左键或回车放回　空格再听　D 演示　R 重来」（684 行）。</li>
+      <li><code>README.md</code> 3–6 行已经是新口径，与两份材料不一致。</li>
+    </ul>
+  </div>
+
+  <h4>改法</h4>
+  <ol>
+    <li>以当前实现为准重写 <code>提交说明.md</code>，不超过 600 字，讲清四构件与三关的对应关系。</li>
+    <li>重写 <code>路演脚本-90秒.md</code>，按时间轴分配：开场 10 秒、进屋 15 秒、三关各 20 秒、收尾 5 秒。</li>
+    <li>保留工程线自设的红线「左右听不出来就不讲头动」，写进脚本备注，不要在台上口头处理。</li>
+    <li>材料里出现的每个名词，都要能在当前源码里找到对应对象；逐条核对后再交。</li>
+  </ol>
+
+  <h4>验收口径</h4>
+  <p>两份材料中的每一个名词与每一个流程步骤，都能对应到当前源码的某个对象或某行逻辑；对不上的全部删掉或改写。</p>
+
+  <h3 id="sec-3-3">3.3 P0-3 参赛包不可复现，包身份还是模板默认</h3>
+
+  <p class="lead p0">参赛包不在仓库里，构建脚本写死了别人机器上的盘符，装到设备上显示的名字是「Unity OpenXR」。</p>
+
+  <div class="evidence">
+    <div class="ev-h">字节证据</div>
+    <ul>
+      <li><code>ContestBuild.cs</code> 12 行：<code>const string ApkPath = @"D:\pico\builds\soundroom.apk";</code>　<code>CapturePreview.cs</code> 9 行：<code>D:\pico\soundroom-usable.png</code>。本机 <code>D:\pico</code> 不存在（Test-Path 为 False），构建产物不落仓库。</li>
+      <li><code>ProjectSettings/ProjectSettings.asset</code>：<code>companyName: DefaultCompany</code>、<code>productName: Unity OpenXR</code>、<code>bundleVersion: 0.1.0</code>、<code>overrideDefaultApplicationIdentifier: 1</code> 但 applicationIdentifier 映射为空。</li>
+      <li>仓库内没有任何参赛侧的 .apk、.aab 或 SHA256 记录。<code>reports/apk-reconcile-v3-20261127</code> 登记的是 Android 侧候选包，不是本次参赛包。</li>
+    </ul>
+  </div>
+
+  <h4>改法</h4>
+  <ol>
+    <li>构建输出改到仓库内 <code>UnitySoundRoom/Build/</code> 并加入忽略表；或者至少把出包产物复制进 <code>reports/</code> 并登记。</li>
+    <li>改 <code>companyName</code>、<code>productName</code> 为「声之建筑」，并把 <code>applicationIdentifier</code> 映射到 <code>com.spatialcoach.soundarchitecture.unity</code>，与 Android 侧包名不冲突。</li>
+    <li>每次出包写一份包身份记录：文件名、字节数、SHA256、对应 commit、打包时间、目标设备。</li>
+    <li>把 <code>D:\pico</code> 这类绝对路径全部换成工程内相对路径，让换机器也能构建。</li>
+  </ol>
+
+  <h4>验收口径</h4>
+  <p>仓库内可查到本次参赛包的 SHA256 与对应 commit；设备上应用名显示「声之建筑」而不是「Unity OpenXR」。</p>
+</section>
+
+<!-- ══════════════ 四、P1 ══════════════ -->
+<section class="content">
+  <div class="sec-head">
+    <span class="section-num">SECTION 04</span>
+    <h2 class="section" id="sec-4">P1：影响内容质量与稳定性</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <h3 id="sec-4-1">4.1 P1-1 材质运行时现场造，退化时整间房半透明</h3>
+
+  <p class="lead p1">所有构件的材质都在运行时用 <code>Shader.Find</code> 现场造，一旦回落到 <code>Sprites/Default</code>，全部构件进透明队列，画面就会糊成一片不透明的雾。</p>
+
+  <div class="evidence">
+    <div class="ev-h">字节证据（工作区版）</div>
+    <ul>
+      <li>828–841 行 <code>Paint()</code>：四级回退 <code>SoundRoom/Unlit</code>、<code>Universal Render Pipeline/Unlit</code>、<code>Sprites/Default</code>、<code>Unlit/Color</code>，随后 <code>new Material(shader)</code>，颜色分别尝试写 <code>_Color</code> 与 <code>_BaseColor</code> 两个属性名。</li>
+      <li><code>Sprites/Default</code> 是透明队列着色器；<code>SoundRoom/Unlit</code> 未列入 <code>GraphicsSettings.asset</code> 的 <code>m_AlwaysIncludedShaders</code>，仓库内也没有引用它的 .mat 资产（实测 0 个）。</li>
+      <li>415–435 行 <code>Pulse()</code> 每帧对 4 个构件写 <code>m.Shell.sharedMaterial.color</code>；若当前着色器没有 <code>_Color</code> 属性，Unity 每次赋值都会报错。</li>
+      <li>设备截图的画面特征与「多个半透明大面互相叠加」一致：主体是一大片灰白平面，右上一截暖褐构件，左下一块浅蓝构件。这与「退化为透明队列」是同一种画面，但仓库内没有设备日志可定性，见附录 C 的查证步骤。</li>
+    </ul>
+  </div>
+
+  <h4>改法</h4>
+  <ol>
+    <li>材质改成 .mat 资产预制，放进 Resources 或直接在场景里引用；着色器由材质引用保证进包，同时把 <code>SoundRoom/Unlit</code> 加进 <code>m_AlwaysIncludedShaders</code>。</li>
+    <li>颜色动画改用 <code>MaterialPropertyBlock</code>，不要每帧改材质。</li>
+    <li>删掉 <code>Sprites/Default</code> 这一级回退，它会把不透明构件推进透明队列；回退只保留 URP Unlit。</li>
+    <li>统一按 URP 约定写 <code>_BaseColor</code>，去掉同一段代码里两套属性名的分支。</li>
+  </ol>
+
+  <h4>验收口径</h4>
+  <p>真机 logcat 中不出现 material color 相关错误；头显截图中四个构件边界清楚、颜色正确、互不叠加。</p>
+
+  <h3 id="sec-4-2">4.2 P1-2 房间里没有混响，四声部是测试正弦</h3>
+
+  <p class="lead p1">这是一间「建筑」，但整个工程没有任何混响、混音或遮挡处理，戴上头显听到的是四个干涩的测试音。</p>
+
+  <div class="evidence">
+    <div class="ev-h">字节证据</div>
+    <ul>
+      <li>全仓 Unity 侧检索：没有 AudioMixer、没有 AudioReverbFilter、没有 AudioMixerSnapshot、没有自定义混响区域。</li>
+      <li>593–600 行：四个声源只设了 <code>spatialBlend = 1f</code>、<code>dopplerLevel = 0f</code>、<code>rolloffMode = Linear</code>、<code>minDistance 0.4</code>、<code>maxDistance 8</code>、<code>volume 0.8</code>。</li>
+      <li>843–860 行 <code>Tone()</code>：运行时合成 44.1 kHz 单声道正弦或方波，包络为 <code>u * 20</code> 淡入与 <code>(seconds - delay - u) * 8</code> 淡出。</li>
+      <li>音高为 <code>{ 440, 523.25, 392, 329.63}</code> Hz，即 A4、C5、G4、E4 四个纯音；音色差异只靠「方波对正弦」。</li>
+    </ul>
+  </div>
+
+  <h4>改法</h4>
+  <ol>
+    <li>加 AudioMixer：主总线加一条混响 Send，房间混响衰减 0.6 至 1.2 秒，强度由耳位在房中的位置微调。</li>
+    <li>四条声源换成真实采样，至少四种材质（木、金属、弦、玻璃），每条 1 至 2 秒可循环。</li>
+    <li>音高关用同一素材的移调版，音色关用同一音高的不同材质，这样「音高」和「音色」才是两个可分辨的独立维度。</li>
+    <li>构件被墙体遮挡时，用 <code>OnAudioFilterRead</code> 做低通衰减，让「声音从裂开的地方来」真的成立。</li>
+  </ol>
+
+  <h4>验收口径</h4>
+  <p>戴上头显能听出声源在墙的另一侧；转头时方位随视线变化；关掉音乐后房间仍有可感的残响尾巴。</p>
+
+  <h3 id="sec-4-3">4.3 P1-3 中文靠系统字体，仓库内无字体文件</h3>
+
+  <p class="lead p1">所有中文都靠操作系统字体，仓库里一个字体文件都没有，而代码请求的全是 Windows 字体名，在头显上很可能全是方块。</p>
+
+  <div class="evidence">
+    <div class="ev-h">字节证据</div>
+    <ul>
+      <li>775–789 行 <code>ResolveFont()</code>：<code>Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Arial" }, 40)</code>，失败则回退 <code>Resources.GetBuiltinResource&lt;Font&gt;("LegacyRuntime.ttf")</code>。</li>
+      <li>这四个字体名全部是 Windows 字体，PICO 头显的 Android 系统上不存在；<code>LegacyRuntime.ttf</code> 不含汉字。</li>
+      <li>仓库内 .ttf、.otf、.fontsettings 实测数量为 0。</li>
+      <li>受影响的内容包括 HUD 的标题、进度、阶段、状态、提示（671–685 行）以及四个构件的世界标签（644 行）。</li>
+    </ul>
+  </div>
+
+  <h4>改法</h4>
+  <ol>
+    <li>把一份中文字体作为 Resources 资产入库，运行时用 <code>Resources.Load&lt;Font&gt;</code> 加载，不再依赖操作系统字体名。</li>
+    <li>更稳的路线是改用 TextMeshPro（Unity 6 的 ugui 2.0 已包含 TMP），配一份中文 TMP 字体资产，顺带解决世界标签的清晰度问题。</li>
+    <li>字体只做常用字子集，避免把十几 MB 的全字库塞进仓库。</li>
+  </ol>
+
+  <h4>验收口径</h4>
+  <p>头显内截图中所有中文提示可读，无方块、无缺字。这一条必须实机确认，静态读码只能给到风险等级。</p>
+
+  <h3 id="sec-4-4">4.4 P1-4 瞄准判定没有死区、没有遮挡</h3>
+
+  <p class="lead p1">选中逻辑是「水平夹角最近者」，没有死区、没有最大阈值、没有遮挡判定，站着不动也会反复乱跳高亮。</p>
+
+  <div class="evidence">
+    <div class="ev-h">字节证据</div>
+    <ul>
+      <li>437–462 行 <code>AimedIndex()</code>：把视线的 y 分量清零，再与每个构件的水平向量取夹角，取最小者；初值 <code>best = 20f</code> 是角度上限，不是角度下限，因此任何朝向下都必然会选中一个构件。</li>
+      <li>同一函数内没有视线遮挡测试，近处墙体挡住的远处构件照样会被选中。</li>
+      <li>154–158 行 <code>PullKind()</code> 与 140–143 行的数字键 1 至 4，允许不瞄准就强制选中并直接放回。</li>
+    </ul>
+  </div>
+
+  <h4>改法</h4>
+  <ol>
+    <li>加 12 度死区与 20 度最大阈值：超出阈值时不选中任何构件，HUD 给出「转过来一点」的提示。</li>
+    <li>对每个构件做一次射线遮挡测试，被墙体挡住的不参与选中。</li>
+    <li>数字键只在演示模式（D 键）或编辑器里生效，正式流程不暴露。</li>
+    <li>把 <code>AimedIndex()</code> 拆成独立的 <code>AimResolver</code>，让阈值可以单独调参和单测。</li>
+  </ol>
+
+  <h4>验收口径</h4>
+  <p>站在原地 10 秒不动，高亮构件不发生切换；视线移开 20 度以上时高亮消失。</p>
+
+  <h3 id="sec-4-5">4.5 P1-5 失声的「音量」构件沉到地板下面看不见</h3>
+
+  <p class="lead p1">第三关要求同时修「音量」和「音色」，但音量那块离位后沉到地面板以下，从房间里根本看不见，关卡不可解。</p>
+
+  <div class="evidence">
+    <div class="ev-h">字节证据（坐标推算）</div>
+    <ul>
+      <li>563–567 行：音量构件 home <code>(0.15, 0.10, 2.05)</code>，尺寸 <code>(1.5, 0.1, 1.15)</code>，离位位置 away <code>(0.15, −0.28, 1.25)</code>。</li>
+      <li>516 行：地面板 local <code>(0, 0, 2.7)</code>，尺寸 <code>(4.4, 0.08, 3.6)</code>，覆盖 y ∈ [−0.04, 0.04]。</li>
+      <li>离位后构件 y ∈ [−0.33, −0.23]，完全位于地面板之下，在房间里不可见。</li>
+      <li>另两个离位方向是可见的：音高沿 −x 滑到房子外侧（556 行），屋顶向上掀并倾斜（571 行）。</li>
+    </ul>
+  </div>
+
+  <h4>改法</h4>
+  <ol>
+    <li>音量构件离位改为沿水平方向滑出约 0.8 米，最多下沉 0.05 米。</li>
+    <li>若坚持用「下沉」表达音量缺失，地面板要在离位处局部开洞，或加一道向下的光柱指示。</li>
+    <li>第三关一次要修两块，把 HUD 提示拆成两条进度，避免玩家以为只能修一块。</li>
+  </ol>
+
+  <h4>验收口径</h4>
+  <p>真机进入第三关时，两个故障件都在视野内可辨；玩家不看 HUD 也能判断出有两处需要修。</p>
+</section>
+
+<!-- ══════════════ 五、P2 ══════════════ -->
+<section class="content">
+  <div class="sec-head">
+    <span class="section-num">SECTION 05</span>
+    <h2 class="section" id="sec-5">P2：工程质量与可维护性</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">这六项不影响能不能交，但决定后面每改一处的成本。其中 P2-1 与 P2-6 的成本最高：一个让改动无处落脚，一个会污染公开仓库。</p>
+
+  <table class="data">
+    <thead>
+      <tr><th style="width:12mm">编号</th><th style="width:40mm">问题</th><th style="width:56mm">字节依据</th><th>改法</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="c"><span class="tag p2">P2-1</span></td>
+        <td>单文件 880 行承担全部逻辑</td>
+        <td>SoundRoomRig.cs 一个 MonoBehaviour 里同时做建房子、建构件、建 HUD、合成音频、处理输入、编排关卡、管材质、管相机、管 Billboard</td>
+        <td>拆成 HouseBuilder、MemberView、AudioBank、AimResolver、HudPresenter、StoryDirector 六个类。Member 与 Round 两个数据结构已经成型，可以原样搬</td>
+      </tr>
+      <tr>
+        <td class="c"><span class="tag p2">P2-2</span></td>
+        <td>雾与 Unlit 材质混用</td>
+        <td>511–514 行开 ExponentialSquared 雾、fogDensity 0.01；但全部构件是 Unlit 材质，不受雾影响</td>
+        <td>要么全部改 Lit 材质让雾生效，要么关掉雾改用轮廓与自发光区分层次，不要两头不靠</td>
+      </tr>
+      <tr>
+        <td class="c"><span class="tag p2">P2-3</span></td>
+        <td><code>Begin()</code> 判空条件写错</td>
+        <td>175–177 行写成 <code>if (!ready &amp;&amp; flow != null) return;</code>；ready 为假时 flow 必为 null，条件不成立</td>
+        <td>改为 <code>if (!ready) return;</code>，避免房子没建完就启动流程协程</td>
+      </tr>
+      <tr>
+        <td class="c"><span class="tag p2">P2-4</span></td>
+        <td>黑屏兜底靠 12 秒轮询改相机</td>
+        <td>119–126 行 <code>GuardCamera()</code> 每 0.5 秒跑一次 <code>ForceOpaque()</code>，共 24 次；811–826 行每次遍历所有相机改 clearFlags、背景 alpha 与 enabled</td>
+        <td>改成协程等待 XR 相机就绪后一次性设置，不要在前 12 秒持续改相机状态</td>
+      </tr>
+      <tr>
+        <td class="c"><span class="tag p2">P2-5</span></td>
+        <td>自动转台靠设备型号字符串</td>
+        <td>470–475 行用 <code>SystemInfo.deviceModel + deviceName</code> 是否含 emulator 或 swan 来决定是否自动转身</td>
+        <td>改用 <code>UNITY_EDITOR</code> 编译宏加一个显式的 DemoRig 开关，不要靠猜机型</td>
+      </tr>
+      <tr>
+        <td class="c"><span class="tag p2">P2-6</span></td>
+        <td>未跟踪文件未进忽略表</td>
+        <td><code>.tmp-ui/screen.png</code>（1.7 MB 设备截图）、<code>stability/aborted-20261112-080847-interrupted/</code>、<code>reports/m2-ee1ab40-emulator-20261117-0028/logs/logcat-launch-smoke.txt</code> 均未被 <code>.gitignore</code> 排除</td>
+        <td>把这三项加进忽略表。公开仓库 pico-voice 不应出现设备截图；我方不代改工程线文件，此处只做提示</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══════════════ 六、整改顺序 ══════════════ -->
+<section class="content">
+  <div class="sec-head">
+    <span class="section-num">SECTION 06</span>
+    <h2 class="section" id="sec-6">整改顺序建议</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">先修 P0-1，再修 P0-3 与 P1-3，然后才是画面质量类改动，最后是材料与重构。顺序错一步就要返工一次。</p>
+
+  <table class="data">
+    <thead>
+      <tr><th style="width:10mm">序</th><th style="width:44mm">事项</th><th style="width:40mm">产出</th><th>验收口径</th><th style="width:18mm">建议时点</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="c">1</td><td>P0-1 相机与房子绑定、补真机入场位姿</td><td>改动后的 SoundRoomRig.cs、3 张头显截图</td><td>截图内能辨认至少 3 个构件与一条中文提示</td><td class="c">12-05</td></tr>
+      <tr><td class="c">2</td><td>P0-3 包身份与出包记录</td><td>ProjectSettings 改动、包身份记录</td><td>设备应用名显示「声之建筑」，仓库内可查 SHA256 与 commit</td><td class="c">12-05</td></tr>
+      <tr><td class="c">3</td><td>P1-3 字体入库</td><td>Resources 字体资产或 TMP 字体资产</td><td>头显截图内中文无方块</td><td class="c">12-05</td></tr>
+      <tr><td class="c">4</td><td>P1-1 材质改资产、颜色改 MaterialPropertyBlock</td><td>材质资产、<code>Pulse()</code> 重写</td><td>logcat 无材质报错，截图边界清楚且不透明</td><td class="c">12-06</td></tr>
+      <tr><td class="c">5</td><td>P1-5 音量构件离位方向</td><td>位置参数改动</td><td>第三关两个故障件都在视野内</td><td class="c">12-06</td></tr>
+      <tr><td class="c">6</td><td>P1-4 瞄准死区与遮挡</td><td>AimResolver 重写</td><td>站定 10 秒不乱跳，超阈值不高亮</td><td class="c">12-07</td></tr>
+      <tr><td class="c">7</td><td>P1-2 混响与真实采样</td><td>音频资产、AudioMixer</td><td>听感有房间味，能听出声源在墙另一侧</td><td class="c">12-08</td></tr>
+      <tr><td class="c">8</td><td>P0-2 重写两份交卷材料</td><td>提交说明.md、路演脚本-90秒.md</td><td>材料里每个名词都能对到当前源码</td><td class="c">12-09</td></tr>
+      <tr><td class="c">9</td><td>P2-1 拆成六个类</td><td>六个新文件</td><td>关卡流程可单测</td><td class="c">12-10 之后</td></tr>
+      <tr><td class="c">10</td><td>P2-2 至 P2-6 杂项</td><td>忽略表、判空、雾与材质、兜底逻辑</td><td>公开仓库无设备截图</td><td class="c">12-11 之前</td></tr>
+    </tbody>
+  </table>
+
+  <p class="note">时点是按「先补结构再补观感」排的相对顺序，不是死线。工程线当前仍在改同一批文件，我方不代改；上表每完成一项，建议立刻在 <code>reports/</code> 留一条带 SHA256 的验收记录，避免重打包后旧证据失效。</p>
+</section>
+
+<!-- ══════════════ 七、边界 ══════════════ -->
+<section class="content">
+  <div class="sec-head">
+    <span class="section-num">SECTION 07</span>
+    <h2 class="section" id="sec-7">我方能做的与不能做的</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">本件的边界写在最后，避免被当成验收结论使用：我给的是改法与验收口径，不是「已经改好了」。</p>
+
+  <table class="data">
+    <thead>
+      <tr><th style="width:34mm">事项</th><th style="width:20mm">我方</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>源码与场景字节复核</td><td class="c"><span class="tag ok">可做</span></td><td>已在本件逐条实读并给出行号</td></tr>
+      <tr><td>给出可执行改法与验收口径</td><td class="c"><span class="tag ok">可做</span></td><td>本件第三到第六章</td></tr>
+      <tr><td>交卷材料口径复核</td><td class="c"><span class="tag ok">可做</span></td><td>待工程线改完后再核一遍</td></tr>
+      <tr><td>构建、装机、跑稳定性</td><td class="c"><span class="tag p0">不能</span></td><td>本机没有 Unity 6000.3.25f1 编辑器，无法出包</td></tr>
+      <tr><td>包身份对账</td><td class="c"><span class="tag warn">待料</span></td><td>出包并登记 SHA256 后可以做</td></tr>
+      <tr><td>头显实机验收</td><td class="c"><span class="tag p0">不能</span></td><td>必须有人戴着设备实看实听，且需在 12-18 冻结日前完成</td></tr>
+      <tr><td>代改工程线文件</td><td class="c"><span class="tag warn">不做</span></td><td>SoundRoomRig.cs 等文件工程线在途未提交，我只提意见不动手</td></tr>
+    </tbody>
+  </table>
+
+  <div class="statusline">
+    <b>状态</b>　离线工程评审稿 v1.0　·　as-of 2026-12-04 12:00　·　依据：工作区未提交字节与 08d0589 已提交字节　·　未在头显实机复验　·　仓库提交后未 push
+  </div>
+</section>
+
+<!-- ══════════════ 附录 A ══════════════ -->
+<section class="content">
+  <div class="sec-head">
+    <span class="section-num">APPENDIX A</span>
+    <h2 class="section" id="sec-appx">附录 A　取证明细</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">下列每条都可由工程线在自己的机器上原样复现。命令按 PowerShell 写，工作目录为工程根目录。</p>
+
+  <table class="data">
+    <thead>
+      <tr><th style="width:44mm">取证项</th><th style="width:64mm">命令</th><th>读到的结果</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>仓库状态与在途改动</td>
+        <td><code>git log --oneline -6 --date=format:'%m-%d %H:%M' --pretty=format:'%h|%ad|%s'</code>　<code>git status --porcelain</code></td>
+        <td>HEAD 为 c330e0f；SoundRoomRig.cs 与四个 Kotlin 文件未提交；.tmp-ui 等三项未跟踪</td>
+      </tr>
+      <tr>
+        <td>在途重写的规模</td>
+        <td><code>git diff --stat -- UnitySoundRoom/Assets/SoundRoom/Scripts/SoundRoomRig.cs</code></td>
+        <td>1 个文件，+648 行、−569 行</td>
+      </tr>
+      <tr>
+        <td>相机分支</td>
+        <td><code>git show 08d0589:UnitySoundRoom/Assets/SoundRoom/Scripts/SoundRoomRig.cs | Select-String 'isDeviceActive|cam.transform.position'</code></td>
+        <td>已提交版同样只在非设备分支设相机位姿</td>
+      </tr>
+      <tr>
+        <td>场景层级</td>
+        <td><code>Select-String -Path 'Assets/Scenes/SampleScene.unity' -Pattern 'm_Name: |m_LocalPosition|m_Father'</code></td>
+        <td>Main Camera 0,0,0；Camera Offset 0,1.1176,0；XR Origin 0,0,0</td>
+      </tr>
+      <tr>
+        <td>着色器是否常驻</td>
+        <td><code>Select-String -Path 'ProjectSettings/GraphicsSettings.asset' -Pattern 'm_AlwaysIncludedShaders' -Context 0,12</code></td>
+        <td>常驻列表 7 项，无 SoundRoom 条目；仓库内无引用它的 .mat 资产</td>
+      </tr>
+      <tr>
+        <td>字体与混响资产</td>
+        <td><code>Get-ChildItem -Recurse -Include *.ttf,*.otf,*.fontsettings</code>　<code>Select-String -Pattern 'AudioMixer|ReverbFilter'</code></td>
+        <td>字体 0 个；混音与混响 0 处</td>
+      </tr>
+      <tr>
+        <td>包身份</td>
+        <td><code>Select-String -Path 'ProjectSettings/ProjectSettings.asset' -Pattern 'companyName|productName|applicationIdentifier|bundleVersion'</code></td>
+        <td>DefaultCompany、Unity OpenXR、0.1.0，标识映射为空</td>
+      </tr>
+      <tr>
+        <td>构建输出路径</td>
+        <td><code>Test-Path 'D:\pico'</code></td>
+        <td>False；构建脚本写的绝对路径在本机不存在</td>
+      </tr>
+      <tr>
+        <td>Unity 编辑器可用性</td>
+        <td><code>Test-Path 'C:\Program Files\Unity\Hub\Editor'</code></td>
+        <td>False；本机构不出参赛包</td>
+      </tr>
+      <tr>
+        <td>设备截图</td>
+        <td><code>Get-ChildItem '.tmp-ui' -File</code></td>
+        <td>screen.png 2160 × 2158、1,700,473 字节、12-03 17:43</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══════════════ 附录 B ══════════════ -->
+<section class="content">
+  <div class="sec-head">
+    <span class="section-num">APPENDIX B</span>
+    <h2 class="section" id="sec-appx-b">附录 B　行号对照</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">工程线在途版本与已提交版本行号不同，引用时务必说明是哪一版。工程线提交后，本表即失效。</p>
+
+  <table class="data">
+    <thead>
+      <tr><th style="width:50mm">结论</th><th style="width:34mm">工作区版行号</th><th style="width:34mm">08d0589 版行号</th><th>代码位置</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>房子建在世界原点</td><td class="num">104</td><td class="num">—</td><td><code>room = new GameObject("房子").transform;</code></td></tr>
+      <tr><td>相机只在非设备分支设位姿</td><td class="num">496–502</td><td class="num">196–198</td><td><code>BuildHouse()</code> 与旧版对应位置</td></tr>
+      <tr><td>雾设置</td><td class="num">511–514</td><td class="num">213–215</td><td><code>RenderSettings.fog</code> 系列</td></tr>
+      <tr><td>地面板几何</td><td class="num">516</td><td class="num">—</td><td><code>Slab("地面", ...)</code></td></tr>
+      <tr><td>四构件坐标定义</td><td class="num">553–572</td><td class="num">—</td><td><code>BuildMembers()</code></td></tr>
+      <tr><td>每帧改共享材质</td><td class="num">415–435</td><td class="num">—</td><td><code>Pulse()</code></td></tr>
+      <tr><td>瞄准判定</td><td class="num">437–462</td><td class="num">—</td><td><code>AimedIndex()</code></td></tr>
+      <tr><td>自动转台的机型判据</td><td class="num">470–475</td><td class="num">—</td><td><code>ScriptedTurn()</code></td></tr>
+      <tr><td>材质现场造</td><td class="num">828–841</td><td class="num">664–668</td><td><code>Paint()</code> 里的 Shader.Find 链</td></tr>
+      <tr><td>音频合成</td><td class="num">843–860</td><td class="num">—</td><td><code>Tone()</code></td></tr>
+      <tr><td>黑屏轮询兜底</td><td class="num">119–126</td><td class="num">—</td><td><code>GuardCamera()</code> 与 <code>ForceOpaque()</code></td></tr>
+      <tr><td>系统字体解析</td><td class="num">775–789</td><td class="num">—</td><td><code>ResolveFont()</code></td></tr>
+    </tbody>
+  </table>
+
+  <p class="note">标注「—」的条目表示该版没有对应实现（例如旧版没有四构件结构），不代表遗漏。</p>
+</section>
+
+<!-- ══════════════ 附录 C ══════════════ -->
+<section class="content">
+  <div class="sec-head">
+    <span class="section-num">APPENDIX C</span>
+    <h2 class="section" id="sec-appx-c">附录 C　复现与验收命令</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">这几条是给工程线查证 P1-1 与 P1-3 用的：这两条是本件里仅有的两条需要实机定性的风险。</p>
+
+  <table class="data avoid-break">
+    <thead>
+      <tr><th style="width:40mm">目的</th><th>做法</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>查包里到底带了哪个着色器</td>
+        <td>出包后用 <code>unzip -l soundroom.apk</code> 配合 <code>aapt dump resources</code> 查 <code>SoundRoom/Unlit</code> 是否在包内；或在真机 logcat 里搜 <code>SoundRoom/Unlit</code> 与 <code>doesn't have a color property</code>，命中即说明回落到了别的着色器</td>
+      </tr>
+      <tr>
+        <td>定性中文字体</td>
+        <td>真机进游戏后截图 HUD 区域，方块即复现；同时在 logcat 搜 <code>Font</code> 与 <code>CreateDynamicFontFromOSFont</code> 的失败日志</td>
+      </tr>
+      <tr>
+        <td>取头显内三张截图</td>
+        <td>进场、砌墙、收口各一张，存进 <code>reports/</code>，文件名带包 SHA256 前 8 位与时间戳</td>
+      </tr>
+      <tr>
+        <td>包身份对账</td>
+        <td>出包后记录文件名、字节数、SHA256、对应 commit、打包时间、目标设备，写入 <code>reports/</code></td>
+      </tr>
+      <tr>
+        <td>交卷材料核对</td>
+        <td>把两份材料里的每个名词抄成清单，逐条对到当前源码的行；对不上的删掉或改写</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="statusline">
+    <b>状态</b>　离线工程评审稿 v1.0　·　as-of 2026-12-04 12:00　·　P0 3 项、P1 5 项、P2 6 项　·　未在头显实机复验　·　未 push
+  </div>
+</section>
+
+</body>
+</html>
