@@ -1,32 +1,33 @@
 {
   "pdf": "G:\\minimaxworkspace\\pico-sonosphere\\reports\\emulator-run-20261204\\声之建筑-模拟器实测修改意见.pdf",
-  "pages": 14,
+  "pages": 15,
   "page_size_bad": [],
   "page_size_ok": true,
   "page_size_sample": {
     "w": 595.92,
     "h": 842.88
   },
-  "extractable_chars_total": 13775,
+  "extractable_chars_total": 15534,
   "empty_pages": [],
   "pages_text_chars": [
-    582,
-    547,
+    618,
+    578,
     1151,
-    1355,
+    1363,
     1010,
     1108,
     1097,
     997,
-    872,
-    1176,
-    917,
-    958,
-    1133,
-    872
+    886,
+    1333,
+    1081,
+    1174,
+    938,
+    1292,
+    908
   ],
-  "named_dests_total": 23,
-  "internal_links_total": 23,
+  "named_dests_total": 24,
+  "internal_links_total": 24,
   "internal_links_sample": [
     {
       "page": 2,
@@ -78,9 +79,9 @@
     }
   ],
   "outline_present": true,
-  "outline_top_count": 18,
+  "outline_top_count": 19,
   "placeholders_left": 0,
-  "toc_rows": 23,
+  "toc_rows": 24,
   "toc_anchors_without_dest": [],
   "page_fill": [
     {

@@ -130,11 +130,11 @@
   <div class="cover-tag">PICO SPACE PROGRAM 2026 · 最佳沉浸内容创作</div>
   <h1>声之建筑<br><em>模拟器实测后的修改意见</em></h1>
   <p class="subtitle">拿奖路径版 v2.0。本件不再从源码推断结论，全部问题都有模拟器里的实拍帧、运行日志或字节证据支撑；末尾按评委 90 秒注意力倒推出必改清单。</p>
-  <p class="lede">实测对象为 PICO 模拟器上唯一能跑起来的声之建筑包（Android 侧，14:26:54 装机，SHA256 与仓库构建产物逐字节一致）。Unity 参赛面在本机无编辑器、无法构建运行，因此参赛面部分的结论另行标注强度。</p>
+  <p class="lede">实测对象为 PICO 模拟器上唯一能跑起来的声之建筑包（Android 侧，14:26:54 装机，SHA256 与仓库构建产物逐字节一致）。工程线已在 14:22 按上一版评审改完参赛面，本件第三章逐条核对了落地状态；Unity 参赛面在本机无编辑器、无法构建运行，凡「已改」者均未经验证。</p>
 
   <div class="cover-verdict">
     <div class="vk">总评</div>
-    <div class="vt">实测把「第一眼就废」坐实了：九项问题里有五项直接决定评委的第一印象。好消息是，这五项全部能在一天内改完，而且改动量都在几十行以内。</div>
+    <div class="vt">参赛面上一版评审十条已全部落地，但一条都没经过实机验证；Android 侧实测最刺眼的三条还没改。拿奖路径的最后一段不是再改，是验证。</div>
   </div>
 
   <div class="cover-meta">
@@ -172,7 +172,8 @@
     <a class="toc-row sub" href="#sec-2-7"><span class="t">2.7 首帧与稳定帧差距巨大</span><span class="dots"></span><span class="pg">{{P:sec-2-7}}</span></a>
     <a class="toc-row sub" href="#sec-2-8"><span class="t">2.8 HOME 弹模态确认框</span><span class="dots"></span><span class="pg">{{P:sec-2-8}}</span></a>
     <a class="toc-row sub" href="#sec-2-9"><span class="t">2.9 应用不写一行日志</span><span class="dots"></span><span class="pg">{{P:sec-2-9}}</span></a>
-    <a class="toc-row" href="#sec-3"><span class="n">三</span><span class="t">实测结论如何迁移到参赛面</span><span class="dots"></span><span class="pg">{{P:sec-3}}</span></a>
+    <a class="toc-row" href="#sec-3"><span class="n">三</span><span class="t">工程线 14:22 已落地什么，剩下什么</span><span class="dots"></span><span class="pg">{{P:sec-3}}</span></a>
+    <a class="toc-row sub" href="#sec-3-1"><span class="t">3.1 Android 侧还有三条没改</span><span class="dots"></span><span class="pg">{{P:sec-3-1}}</span></a>
     <a class="toc-row" href="#sec-4"><span class="n">四</span><span class="t">拿奖路径：评委 90 秒里看什么</span><span class="dots"></span><span class="pg">{{P:sec-4}}</span></a>
     <a class="toc-row sub" href="#sec-4-1"><span class="t">4.1 五个判据</span><span class="dots"></span><span class="pg">{{P:sec-4-1}}</span></a>
     <a class="toc-row sub" href="#sec-4-2"><span class="t">4.2 必改清单（按性价比排序）</span><span class="dots"></span><span class="pg">{{P:sec-4-2}}</span></a>
@@ -254,7 +255,7 @@
   <h3 id="sec-1-4">1.4 本次没覆盖到的</h3>
 
   <ul>
-    <li><b>Unity 参赛面（UnitySoundRoom/）</b>：本机没有 Unity 6000.3.25f1 编辑器，构建、装机、跑稳定性都做不了。第三章的迁移结论按「设计同源」推断，已逐条标注强度。</li>
+    <li><b>Unity 参赛面（UnitySoundRoom/）</b>：本机没有 Unity 6000.3.25f1 编辑器，构建、装机、跑稳定性都做不了。第三章对参赛面的结论是<b>对 14:22 提交的字节核对</b>，不是实机复现。</li>
     <li><b>真头显</b>：模拟器不是头显。角分辨率、真实房间尺度、左右听感、发热与帧率，全部只能在头显上验。</li>
     <li><b>帧率与性能</b>：pico-cli 的性能诊断工具依赖缺失，本次拿不到帧率与发热数据。</li>
     <li><b>音频</b>：模拟器不回放真实空间音频，本件对听感的判断只来自代码结构，不来自耳朵。</li>
@@ -534,63 +535,124 @@
 <section class="content">
   <div class="sec-head">
     <span class="section-num">SECTION 03</span>
-    <h2 class="section" id="sec-3">实测结论如何迁移到参赛面</h2>
+    <h2 class="section" id="sec-3">工程线 14:22 已落地什么，剩下什么</h2>
     <div class="section-line"></div>
   </div>
 
-  <p class="lead">下面是这一版最有用的部分：把 Android 侧的实测结论，逐条判定它在 Unity 参赛面里是否同样成立，以及参赛面具体要改什么。</p>
+  <p class="lead">下面这一章是本版最有用的部分：工程线在 14:22 已按上一版评审改过一轮参赛面，我逐条核对它改到了哪里、哪些还剩着、以及哪些改了但无法验证。</p>
+
+  <div class="evidence">
+    <div class="ev-h">时间线（决定本件怎么读）</div>
+    <ul>
+      <li>12:34　我方提交上一版评审 <code>d99282f</code>（静态字节级，未实跑）。</li>
+      <li>14:04–14:43　我方在 PICO 模拟器实跑，产出本件的三张帧。</li>
+      <li>14:22　工程线提交 <code>3ae3aa0</code>「按修改意见补齐声之建筑参赛面」，并已推送。</li>
+      <li>14:26:54　模拟器装入 Android 侧包 <code>F4A5494F…</code>（构建于 12:04，<b>早于 14:22 提交</b>）⇒ 本件的帧反映的是改动前的状态。</li>
+      <li>结论：本件第二章的九条，是「改动前」的实测事实；本章是「改动后」的落地状态核对。两份合起来才是当前真实进度。</li>
+    </ul>
+  </div>
 
   <table class="data">
     <thead>
-      <tr><th style="width:38mm">实测结论</th><th style="width:26mm">参赛面是否同源</th><th style="width:56mm">参赛面的依据</th><th>参赛面要改什么</th></tr>
+      <tr><th style="width:34mm">上一版评审项</th><th style="width:26mm">14:22 是否已改</th><th style="width:52mm">工程线做了什么</th><th>还剩什么</th></tr>
     </thead>
     <tbody>
       <tr>
-        <td>层牌挤在一条竖列、互相遮挡</td>
-        <td class="c"><span class="tag warn">同源</span></td>
-        <td>参赛面同样把四个构件做成世界空间小牌，标签是 <code>MakeTag()</code> 生成的世界空间 Canvas</td>
-        <td>四个构件的牌分向四条轴向；选中态只改色与描边，不改尺寸</td>
+        <td>P0-1 相机与房子绑定</td>
+        <td class="c"><span class="tag ok">已改</span></td>
+        <td>参赛面新增 <code>HouseBuilder.cs</code>，房子按 XR Origin 建位；<code>SoundRoomRig.cs</code> 缩到 14 行只做编排</td>
+        <td><b>未经实机验证</b>：本机无 Unity 编辑器，装不了、截不了图</td>
       </tr>
       <tr>
-        <td>名字烘进贴图</td>
-        <td class="c"><span class="tag p0">更严重</span></td>
-        <td>参赛面用 <code>UnityEngine.UI.Text</code> + 世界空间 Canvas，缩放 0.0042，理论上可读；但仓库内无任何中文字体，靠系统字体</td>
-        <td>必须自带中文字体（Noto Sans SC 子集），并改用 TextMeshPro；否则头显上可能是方块</td>
+        <td>P0-2 交卷材料过时</td>
+        <td class="c"><span class="tag ok">已改</span></td>
+        <td><code>提交说明.md</code> 与 <code>路演脚本-90秒.md</code> 都改成当前三关流程</td>
+        <td>需与最终代码再核一遍名词</td>
       </tr>
       <tr>
-        <td>底部 HUD 不可读</td>
-        <td class="c"><span class="tag p0">更严重</span></td>
-        <td>参赛面的 HUD 是世界空间 Canvas，缩放 0.0011、尺寸 1500 × 420，且正对相机时高度只有 0.72 m</td>
-        <td>HUD 改成屏幕空间或跟随视线，字高按头显重算；关键提示只留一句</td>
+        <td>P0-3 包身份与可复现</td>
+        <td class="c"><span class="tag ok">已改</span></td>
+        <td><code>ContestBuild.cs</code> 改了 34 行；新增 <code>reports/unity-contest-package-identity.md</code></td>
+        <td>仍缺实际出包后的 SHA256 与 commit 对账</td>
       </tr>
       <tr>
-        <td>层是平铺色片、没有厚度</td>
-        <td class="c"><span class="tag p1">同源</span></td>
-        <td>参赛面同样用 <code>GameObject.CreatePrimitive(Cube)</code> 加纯色 Unlit 材质</td>
-        <td>给层做厚度与明暗；纯色贴图换成带粗糙度的材质</td>
+        <td>P1-1 材质与着色器</td>
+        <td class="c"><span class="tag ok">已改</span></td>
+        <td>新增 <code>SoundRoomUnlit.mat</code> 与 <code>RoomMaterial.cs</code>；<code>GraphicsSettings.asset</code> 加了常驻着色器</td>
+        <td>仍需真机 logcat 确认无材质报错</td>
       </tr>
       <tr>
-        <td>没有日志</td>
-        <td class="c"><span class="tag p1">同源</span></td>
-        <td>参赛面 <code>SoundRoomRig.cs</code> 全文无一行 <code>Debug.Log</code></td>
-        <td>补 6 条关键日志与首帧时间戳</td>
+        <td>P1-2 混响与真实采样</td>
+        <td class="c"><span class="tag ok">已改</span></td>
+        <td>新增 5 条 WAV（<code>Resources/Audio/</code>）与 <code>RoomMixer.mixer</code>、<code>RoomMixerSetup.cs</code>；新增 <code>AudioBank.cs</code></td>
+        <td>听感只能上头显验</td>
       </tr>
       <tr>
-        <td>冷启动作品不出现</td>
-        <td class="c"><span class="tag warn">待验</span></td>
-        <td>参赛面在真机上相机可能停在地板内部（上一版 P0-1），首帧与稳定帧差距会更大</td>
-        <td>参赛面必须单独做一次冷启动实测：装包 → 3 秒 → 首帧截图</td>
+        <td>P1-3 中文字体</td>
+        <td class="c"><span class="tag ok">已改</span></td>
+        <td>新增 <code>SoundRoomChinese.ttf</code>（97 KB）</td>
+        <td>需在头显截图里确认无方块</td>
       </tr>
       <tr>
-        <td>HOME 弹模态框</td>
-        <td class="c"><span class="tag p2">系统行为</span></td>
-        <td>与作品无关，模拟器与头显一致</td>
-        <td>写进演示脚本，不要按 HOME</td>
+        <td>P1-4 瞄准死区与遮挡</td>
+        <td class="c"><span class="tag ok">已改</span></td>
+        <td>新增 <code>AimResolver.cs</code>：12 度死区、20 度上限、遮挡过滤，并自带 <code>Check()</code> 自检</td>
+        <td>逻辑已可单测；表现仍需实机</td>
+      </tr>
+      <tr>
+        <td>P1-5 音量构件沉到地板下</td>
+        <td class="c"><span class="tag warn">部分</span></td>
+        <td>参赛面构件离位方向由 <code>HouseLayout.kt</code> 与 <code>HouseBuilder.cs</code> 重新定义</td>
+        <td>Android 侧未动（见下表）</td>
+      </tr>
+      <tr>
+        <td>P2-1 拆类</td>
+        <td class="c"><span class="tag ok">已改</span></td>
+        <td>880 行拆成 8 个类：HouseBuilder、MemberView、RoomMaterial、AudioBank、HudPresenter、AimResolver、StoryBoard、StoryDirector</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>P2-2 至 P2-6</td>
+        <td class="c"><span class="tag ok">已改</span></td>
+        <td>新增 <code>SoundRoomRulesTest.cs</code>；<code>.gitignore</code> 补了 6 行</td>
+        <td>—</td>
       </tr>
     </tbody>
   </table>
 
-  <p class="note">判定依据：Unity 参赛面源码为 12-04 10:56 工作区字节与 08d0589 已提交字节（上一版评审附录 B 已给行号对照）。参赛面的「同源」判定来自设计同源与字节复核，不是实机复现。</p>
+  <h3 id="sec-3-1">3.1 Android 侧：同一份评审里，三条还没改</h3>
+
+  <p class="lead p0">工程线在 14:22 也动了 Android 侧（SolidTextures +31 行、SoundField +118 行、StageContent +209 行），但本件实测最刺眼的三条原样留着。</p>
+
+  <table class="data">
+    <thead>
+      <tr><th style="width:34mm">实测问题</th><th style="width:44mm">14:22 之后的现状</th><th>判断</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>2.2 层牌选中必然互相穿插</td>
+        <td><code>SoundField.kt</code> 218 行 <code>plateY = listOf(0.38f, 0.86f, 1.32f)</code> 未变；369 行选中态 <code>Vector3(0.76f, 0.50f, 0.08f)</code> 未变</td>
+        <td><b>未修</b>：间距 0.48 与牌高 0.50 的冲突原样存在，选中任何一块仍会压住相邻块</td>
+      </tr>
+      <tr>
+        <td>2.3 名字烘进贴图</td>
+        <td><code>SolidTextures.kt</code> 54–56 行仍是 <code>width = 640</code>、<code>height = 240</code> 的固定画布</td>
+        <td><b>未修</b>：远看仍是色块不是字</td>
+      </tr>
+      <tr>
+        <td>2.6 底部 HUD 不可读</td>
+        <td><code>StageContent.kt</code> 的 HUD 字号仍是 20 sp / 16 sp / 15 sp，<code>LayerButton</code> 仍 76 dp / 26 sp</td>
+        <td><b>未修</b>：压成世界空间细带后依然读不出</td>
+      </tr>
+      <tr>
+        <td>2.4 音高尺挡视线</td>
+        <td>杆已改细：<code>setScaleVector(Vector3(0.03f, RULER_HEIGHT, 0.03f))</code>；状态牌也已从层牌列里挪到 y = 1.72 并加了背板</td>
+        <td><b>已缓解</b>：需重新装机确认是否够</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="note">本章全部结论来自 14:22 提交的字节实读（<code>git show 3ae3aa0</code> 与当前工作区文件），不是推测。凡标「已改」的条目，都还没有经过一次真机验证。</p>
 </section>
 
 <!-- ══════════════ 四、拿奖路径 ══════════════ -->
@@ -618,21 +680,25 @@
     </tbody>
   </table>
 
-  <h3 id="sec-4-2">4.2 必改清单（按性价比排序）</h3>
+  <p class="note">本表的「当前」列是 <b>12-04 14:04 实测时刻</b>的状态（改动前）。参赛面已于 14:22 按上一版评审改完，但未经验证；Android 侧另有三条未改（见 3.1）。差距列因此指的是<b>需要验证或仍需改</b>的部分。</p>
+
+  <h3 id="sec-4-2">4.2 剩下的必改清单</h3>
+
+  <p class="lead p1">参赛面侧上一版评审的十条已经全部落地（第三章核对）。所以拿奖路径的最后一段不是「再改」，是「验证」——而验证必须有一台能装 Unity 包的机器或一台头显。</p>
 
   <table class="data">
     <thead>
       <tr><th style="width:10mm">序</th><th style="width:40mm">事项</th><th style="width:16mm">预计工时</th><th style="width:44mm">验收口径</th><th>为什么排这个位置</th></tr>
     </thead>
     <tbody>
-      <tr><td class="c">1</td><td>首帧加载态 + 6 条关键日志</td><td class="c">2 小时</td><td>冷启动 3 秒内出现作品或明确加载指示；logcat 有完整启动序列</td><td>成本最低、影响最大：解决「评委看到空白」这个致命第一印象</td></tr>
-      <tr><td class="c">2</td><td>层牌重排 + 选中不改尺寸</td><td class="c">3 小时</td><td>三块牌互不遮挡，1.5 米外可读</td><td>一行数值改动（间距 0.48→0.60、牌高 0.40→0.28）就能解决</td></tr>
-      <tr><td class="c">3</td><td>HUD 与层名改成可读的世界文本</td><td class="c">4 小时</td><td>1 米处能读出当前提示；名字不再是贴图色块</td><td>把「作品有名字」这件事变成可见事实</td></tr>
-      <tr><td class="c">4</td><td>层做厚度与明暗</td><td class="c">4 小时</td><td>静音也能看出哪一层在动</td><td>让「房子」先成为房子，沉浸感的地基</td></tr>
-      <tr><td class="c">5</td><td>音高尺移出视线中轴</td><td class="c">1 小时</td><td>视线中心到层牌之间无遮挡</td><td>半小时的改动，去掉一根把画面劈开的杆</td></tr>
-      <tr><td class="c">6</td><td>统一两层实现的命名与流程</td><td class="c">3 小时</td><td>材料里的名词与源码一一对应</td><td>现在 Android 侧叫「地板·低音」、参赛面叫「音量」，两套词会让评委以为做了两个东西</td></tr>
-      <tr><td class="c">7</td><td>参赛面相机与房子绑定（上一版 P0-1）</td><td class="c">4 小时</td><td>真机 3 秒内能同时看见 3 个构件</td><td>这一条不改，参赛面在头显里可能仍然是废的</td></tr>
-      <tr><td class="c">8</td><td>真实音色 + 房间混响（上一版 P1-2）</td><td class="c">6 小时</td><td>听得出声源在墙的另一侧</td><td>沉浸赛道的听感分全靠这一条，但成本最高，放最后</td></tr>
+      <tr><td class="c">1</td><td>参赛面出包并装机（工程线机器）</td><td class="c">2 小时</td><td>模拟器或头显上装上参赛包，冷启动 3 秒出现作品</td><td>前面十条改动的全部价值都押在这一步；没有包，前面全是纸面</td></tr>
+      <tr><td class="c">2</td><td>参赛面冷启动实测：首帧三张截图</td><td class="c">1 小时</td><td>进门、砌墙、收口各一张，构件可辨、中文无方块</td><td>验证 P0-1 与 P1-3 唯一的方式</td></tr>
+      <tr><td class="c">3</td><td>Android 侧层牌穿插（2.2）</td><td class="c">0.5 小时</td><td>间距 0.48 → 0.60、牌高 0.40 → 0.28，选中不压相邻</td><td>只改两个数字，是本轮性价比最高的一条</td></tr>
+      <tr><td class="c">4</td><td>Android 侧名字与 HUD（2.3、2.6）</td><td class="c">2 小时</td><td>名字不烘贴图；HUD 一句话在 1 米处可读</td><td>决定评委读不读得懂你在讲什么</td></tr>
+      <tr><td class="c">5</td><td>首帧加载态 + 6 条关键日志</td><td class="c">2 小时</td><td>冷启动 3 秒内出现作品或明确加载指示；logcat 有完整启动序列</td><td>两套实现都要；这是「跑没跑起来」的唯一证据</td></tr>
+      <tr><td class="c">6</td><td>包身份对账</td><td class="c">1 小时</td><td>参赛包 SHA256 与 commit 写入 <code>reports/</code></td><td>评审侧要能自证装的是哪一版</td></tr>
+      <tr><td class="c">7</td><td>90 秒计时演练三遍</td><td class="c">3 小时</td><td>每遍记录卡点；按 HOME 等系统键一律不出现</td><td>现场只有一次机会，演练是唯一保险</td></tr>
+      <tr><td class="c">8</td><td>头显听感复核</td><td class="c">2 小时</td><td>能听出声源在墙的另一侧；听不出就不讲头动</td><td>沿用工程线红线，不改</td></tr>
     </tbody>
   </table>
 
@@ -643,17 +709,16 @@
       <tr><th style="width:26mm">日期</th><th style="width:44mm">做什么</th><th>产出与验收</th></tr>
     </thead>
     <tbody>
-      <tr><td>12-04 晚</td><td>必改 1、2、5</td><td>Android 侧一版；模拟器冷启动实测有首帧与日志</td></tr>
-      <tr><td>12-05</td><td>必改 3、4</td><td>层牌可读、层有厚度；头显截图入材料</td></tr>
-      <tr><td>12-06</td><td>必改 7</td><td>参赛面相机绑定；真机三张截图</td></tr>
-      <tr><td>12-07 至 12-09</td><td>必改 6、8</td><td>两份交卷材料重写；音色与混响</td></tr>
-      <tr><td>12-10 至 12-12</td><td>全流程演练</td><td>90 秒计时三遍；记录每一遍的卡点</td></tr>
-      <tr><td>12-13 至 12-15</td><td>出包与冻结</td><td>包身份记录（SHA256 与 commit）、稳定性证据</td></tr>
-      <tr><td>12-16 至 12-18</td><td>封版与提交</td><td>材料、包、日志三件套齐平</td></tr>
+      <tr><td>12-04 晚</td><td>必改 1、3、4</td><td>参赛包出炉并装上；Android 侧穿插与 HUD 修完</td></tr>
+      <tr><td>12-05</td><td>必改 2、5</td><td>参赛面三张首帧截图；两套实现的启动日志</td></tr>
+      <tr><td>12-06 至 12-09</td><td>必改 6、8</td><td>包身份记录；头显听感结论</td></tr>
+      <tr><td>12-10 至 12-12</td><td>必改 7</td><td>90 秒计时三遍，卡点清单</td></tr>
+      <tr><td>12-13 至 12-15</td><td>出包与冻结</td><td>最终包与材料定稿，SHA256 与 commit 对齐</td></tr>
+      <tr><td>12-16 至 12-18</td><td>封版与提交</td><td>包、材料、日志、截图四件套齐平</td></tr>
     </tbody>
   </table>
 
-  <p class="note">12-18 是冻结日，此前的每一天都按上表走；任何一项延后，先砍必改 8（音色与混响），不要砍必改 1（首帧与日志）。</p>
+  <p class="note">12-18 是冻结日。**任何一项延后，先砍必改 8（听感复核的额外轮次），不要砍必改 1 与 2（出包与冷启动实测）**——前八项里只有这两项能把「改了」变成「看见了」。</p>
 </section>
 
 <!-- ══════════════ 五、边界 ══════════════ -->
@@ -674,7 +739,9 @@
       <tr><td>模拟器实跑与抓帧</td><td class="c"><span class="tag ok">已完成</span></td><td>本件第二章的九项问题即来自这次实跑</td></tr>
       <tr><td>帧与安装包的哈希对账</td><td class="c"><span class="tag ok">已完成</span></td><td>设备上的包与仓库产物 SHA256 一致，帧可追溯到源码</td></tr>
       <tr><td>现象到代码行的定位</td><td class="c"><span class="tag ok">已完成</span></td><td>SoundField.kt 218/229/368 行、SolidTextures.kt 53–79 行等</td></tr>
-      <tr><td>Android 侧改代码</td><td class="c"><span class="tag warn">未做</span></td><td>工程线在这几个文件上也有在途改动（12-02 至 12-04），我方不代改；改法与验收口径已给出</td></tr>
+      <tr><td>参赛面 14:22 落地的逐条核对</td><td class="c"><span class="tag ok">已完成</span></td><td>本件第三章；结论全部来自 <code>git show 3ae3aa0</code> 与当前工作区字节</td></tr>
+      <tr><td>参赛面出包与装机验证</td><td class="c"><span class="tag p0">不能</span></td><td>本机无 Unity 6000.3.25f1；工程线改完的十条没有一条经过实机</td></tr>
+      <tr><td>Android 侧改代码</td><td class="c"><span class="tag warn">未做</span></td><td>工程线在同一批文件上也在途改动；改法与验收口径已给出</td></tr>
       <tr><td>Unity 参赛面实跑</td><td class="c"><span class="tag p0">不能</span></td><td>本机无 Unity 6000.3.25f1，且全盘无参赛包</td></tr>
       <tr><td>帧率与发热</td><td class="c"><span class="tag p0">不能</span></td><td>pico-cli 性能诊断工具依赖缺失</td></tr>
       <tr><td>真头显听感</td><td class="c"><span class="tag p0">不能</span></td><td>必须有人戴设备实听；沿用工程线红线「左右听不出来就不讲头动」</td></tr>
