@@ -8,8 +8,10 @@ public static class SoundRoomRulesTest
     {
         var story = StoryBoard.Check();
         var aim = AimResolver.Check();
-        if (story != null || aim != null)
-            throw new System.Exception((story ?? "") + (aim ?? ""));
+        var stage = StageGeometry.Check();
+        if (story != null || aim != null || stage != null)
+            throw new System.Exception((story ?? "") + (aim ?? "") + (stage ?? ""));
         Debug.Log("声之建筑关卡与瞄准检查通过");
+        Debug.Log(StageGeometry.Report());
     }
 }

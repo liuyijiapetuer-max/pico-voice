@@ -2,7 +2,9 @@ using UnityEngine;
 
 /// <summary>
 /// 全屋共用一份不透明材质资产。颜色走 MaterialPropertyBlock，不每帧改材质。
-/// 找不到资产时只回退到本着色器或 URP Unlit，不用 Sprites/Default。
+/// 优先用带光照的 SoundRoomSurface：Unlit 版本没有主光、没有边缘光、没有纵深，
+/// 房子会塌成一堆彩色方块。找不到新材质时退回 Unlit，再用 URP Unlit 兜底。
+/// 不用 Sprites/Default。
 /// </summary>
 public static class RoomMaterial
 {
@@ -32,8 +34,21 @@ public static class RoomMaterial
     static Material Shared()
     {
         if (shared != null) return shared;
-        shared = Resources.Load<Material>("SoundRoomUnlit");
-        if (shared != null) return shared;
+
+        var surface = Resources.Load<Material>("SoundRoomSurface");
+        if (surface != null)
+        {
+            shared = surface;
+            return shared;
+        }
+
+        var unlit = Resources.Load<Material>("SoundRoomUnlit");
+        if (unlit != null)
+        {
+            shared = unlit;
+            return shared;
+        }
+
         var shader = Shader.Find("SoundRoom/Unlit")
                      ?? Shader.Find("Universal Render Pipeline/Unlit");
         if (shader == null) return null;

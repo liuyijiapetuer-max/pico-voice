@@ -3,10 +3,17 @@ using UnityEngine;
 /// <summary>
 /// 房子挂在 XR Origin 下。地面 y = 0 是玩家脚下，不是世界原点。
 /// 近侧留门洞和门框，人站在里面能看出自己在房间里。
-/// 雾关掉：构件用的是不受雾影响的 Unlit。
+/// 雾关掉：纵深由 SoundRoomSurface 着色器自己做空气透视。
 /// </summary>
 public static class HouseBuilder
 {
+    /// <summary>
+    /// 眼睛在房子里的位置：门槛外 0.8 米。
+    /// 放在门槛外是刻意的：门框内缘在 1.9 米以外才看得见，站在门槛上只能看到洞口，
+    /// 路演第一句「眼前是门左框、门右框、门楣」才成立。
+    /// </summary>
+    public static readonly Vector3 EyeOffset = StageGeometry.Eye;
+
     public static readonly Color Stone = new Color(0.42f, 0.48f, 0.56f);
     public static readonly Color StoneDark = new Color(0.16f, 0.19f, 0.26f);
     public static readonly Color[] VoiceColors =
@@ -24,13 +31,20 @@ public static class HouseBuilder
         RenderSettings.ambientLight = new Color(0.18f, 0.2f, 0.26f);
         RenderSettings.fog = false;
 
-        Slab(room, "地面", new Vector3(0f, 0f, 2.7f), new Vector3(4.4f, 0.08f, 3.6f), StoneDark, false);
+        // 地板近边固定在 StageGeometry.FloorNearZ，门前平台接到那里。
+        var floorDepth = 3.6f;
+        var floorCenterZ = StageGeometry.FloorNearZ + floorDepth * 0.5f;
+        Slab(room, "地面", new Vector3(0f, 0f, floorCenterZ), new Vector3(4.4f, 0.08f, floorDepth), StoneDark, false);
+        // 门前平台：玩家站在门槛外，脚下要有地，不然人是浮在黑里。
+        var apronDepth = StageGeometry.FloorNearZ - StageGeometry.ApronNearZ;
+        var apronCenterZ = (StageGeometry.FloorNearZ + StageGeometry.ApronNearZ) * 0.5f;
+        Slab(room, "门前平台", new Vector3(0f, 0f, apronCenterZ), new Vector3(5.2f, 0.08f, apronDepth), new Color(0.11f, 0.13f, 0.18f), false);
         Slab(room, "后墙", new Vector3(0f, 1.45f, 4.35f), new Vector3(4.2f, 2.9f, 0.12f), new Color(0.22f, 0.26f, 0.34f), true);
         Slab(room, "左壁", new Vector3(-2.05f, 1.45f, 2.8f), new Vector3(0.1f, 2.9f, 3.1f), new Color(0.2f, 0.24f, 0.31f), true);
         Slab(room, "右壁", new Vector3(2.05f, 1.45f, 2.8f), new Vector3(0.1f, 2.9f, 3.1f), new Color(0.2f, 0.24f, 0.31f), true);
-        Slab(room, "门左框", new Vector3(-1.2f, 1.35f, 0.95f), new Vector3(0.22f, 2.7f, 0.16f), new Color(0.28f, 0.32f, 0.4f), true);
-        Slab(room, "门右框", new Vector3(1.2f, 1.35f, 0.95f), new Vector3(0.22f, 2.7f, 0.16f), new Color(0.28f, 0.32f, 0.4f), true);
-        Slab(room, "门楣", new Vector3(0f, 2.62f, 0.95f), new Vector3(2.62f, 0.22f, 0.16f), new Color(0.28f, 0.32f, 0.4f), true);
+        Slab(room, "门左框", new Vector3(-1.2f, 1.35f, StageGeometry.DoorZ), new Vector3(0.22f, 2.7f, 0.16f), new Color(0.28f, 0.32f, 0.4f), true);
+        Slab(room, "门右框", new Vector3(1.2f, 1.35f, StageGeometry.DoorZ), new Vector3(0.22f, 2.7f, 0.16f), new Color(0.28f, 0.32f, 0.4f), true);
+        Slab(room, "门楣", new Vector3(0f, 2.62f, StageGeometry.DoorZ), new Vector3(2.62f, 0.22f, 0.16f), new Color(0.28f, 0.32f, 0.4f), true);
         Slab(room, "墙下层", new Vector3(-1.55f, 0.72f, 3.15f), new Vector3(0.18f, 0.42f, 1.5f), Stone, true);
         Slab(room, "墙上层", new Vector3(-1.55f, 2.05f, 3.15f), new Vector3(0.18f, 0.42f, 1.5f), Stone, true);
         for (var i = 0; i < 4; i++)
@@ -71,7 +85,7 @@ public static class HouseBuilder
         return cam.transform.root;
     }
 
-    /// <summary>眼睛在房子坐标 (0, 1.6, 0)，地面在脚下 y = 0，视线朝房子的 +Z。</summary>
+    /// <summary>眼睛在房子坐标 EyeOffset，地面在脚下 y = 0，视线朝房子的 +Z。</summary>
     public static void AlignToEyes(Transform room, Camera cam)
     {
         if (room == null || cam == null) return;
@@ -80,7 +94,7 @@ public static class HouseBuilder
         if (flat.sqrMagnitude < 0.001f) flat = Vector3.forward;
         flat.Normalize();
         var worldRot = Quaternion.LookRotation(flat, Vector3.up);
-        var worldPos = cam.transform.position - worldRot * new Vector3(0f, 1.6f, 0f);
+        var worldPos = cam.transform.position - worldRot * EyeOffset;
         var parent = room.parent;
         room.SetParent(null, true);
         room.SetPositionAndRotation(worldPos, worldRot);

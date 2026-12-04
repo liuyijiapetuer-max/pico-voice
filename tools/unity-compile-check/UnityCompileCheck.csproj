@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    UnityCompileCheck.csproj — 本机没有 Unity 编辑器时的编译校验工程。
+
+    它把 UnitySoundRoom/Assets 下的 C# 脚本和 tools/unity-compile-check/UnityStubs.cs
+    一起编译一遍，提前抓出语法错误、API 用法错、缺少 using。
+    它不能替代真机构建与真机验收。
+
+    用法：dotnet build tools/unity-compile-check/UnityCompileCheck.csproj -v q
+          dotnet run  tools/unity-compile-check/UnityCompileCheck.csproj
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>SoundRoomCompileCheck</AssemblyName>
+    <RootNamespace>SoundRoomCompileCheck</RootNamespace>
+    <NoWarn>$(NoWarn);CS0067;CS0169;CS0414;CS0649;CS0108;CS0114;CS0660;CS0661</NoWarn>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="UnityStubs.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="../../UnitySoundRoom/Assets/SoundRoom/Scripts/*.cs" />
+    <Compile Include="../../UnitySoundRoom/Assets/TutorialInfo/Scripts/*.cs" />
+  </ItemGroup>
+
+</Project>

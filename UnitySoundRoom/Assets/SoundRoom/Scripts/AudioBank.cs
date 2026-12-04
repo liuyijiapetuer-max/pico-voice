@@ -11,6 +11,9 @@ public static class AudioBank
     public const float PitchRatio = 0.94f;
     public const float BaseHz = 440f;
 
+    /// <summary>房心：残响干湿按听者到这里的距离算。</summary>
+    public static readonly Vector3 RoomCenter = new Vector3(0f, 1.4f, 2.7f);
+
     static AudioClip stringClip;
     static AudioClip metalClip;
     static AudioClip metalLateClip;
@@ -116,12 +119,7 @@ public static class AudioBank
     public static bool DriveSend(Vector3 earInRoom)
     {
         if (mixer == null) return false;
-        var inside =
-            earInRoom.x > -2.3f && earInRoom.x < 2.3f &&
-            earInRoom.z > 0.7f && earInRoom.z < 4.6f &&
-            earInRoom.y > -0.2f && earInRoom.y < 3.2f;
-        var t = Mathf.Clamp01(Vector3.Distance(earInRoom, new Vector3(0f, 1.4f, 2.7f)) / 2.2f);
-        var send = inside ? Mathf.Lerp(-6f, -14f, t) : -24f;
+        var send = Mathf.Lerp(-6.5f, -26f, RoomDryness(earInRoom));
         if (!mixer.SetFloat(SendParameter, send))
             return false;
         return true;
@@ -130,14 +128,20 @@ public static class AudioBank
     public static void PlaceReverb(AudioReverbFilter filter, Vector3 earInRoom)
     {
         if (filter == null) return;
-        var inside =
-            earInRoom.x > -2.3f && earInRoom.x < 2.3f &&
-            earInRoom.z > 0.7f && earInRoom.z < 4.6f &&
-            earInRoom.y > -0.2f && earInRoom.y < 3.2f;
-        var center = new Vector3(0f, 1.4f, 2.7f);
-        var t = Mathf.Clamp01(Vector3.Distance(earInRoom, center) / 2.2f);
-        filter.decayTime = Mathf.Lerp(0.6f, 1.2f, inside ? t : 0.15f);
-        filter.reverbLevel = inside ? Mathf.Lerp(-4.5f, -9f, t) : -16f;
+        var dry = RoomDryness(earInRoom);
+        filter.decayTime = Mathf.Lerp(1.25f, 0.25f, dry);
+        filter.reverbLevel = Mathf.Lerp(-4f, -16f, dry);
+    }
+
+    /// <summary>
+    /// 听者离房心越远越干，0 是房心、1 是屋外。
+    /// 原来用「z 是否大于 0.7」的硬判断，玩家站在门槛外时残响整条失效，
+    /// 房子听起来跟空地一样；现在按距离连续过渡，进门就变湿。
+    /// </summary>
+    static float RoomDryness(Vector3 earInRoom)
+    {
+        var d = Vector3.Distance(earInRoom, RoomCenter);
+        return Mathf.Clamp01((d - 0.6f) / 3.4f);
     }
 
     static AudioClip LoadClip(string path)
