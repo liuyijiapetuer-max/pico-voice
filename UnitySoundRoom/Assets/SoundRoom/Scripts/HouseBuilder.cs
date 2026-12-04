@@ -29,6 +29,8 @@ public static class HouseBuilder
     public static readonly Color Apron = new Color(0.11f, 0.13f, 0.18f);
     /// <summary>接地暗斑：假的接地阴影。</summary>
     public static readonly Color Contact = new Color(0.08f, 0.09f, 0.12f);
+    /// <summary>归位插槽：构件离开后，原位露出来的那块暖色。</summary>
+    public static readonly Color Socket = new Color(0.42f, 0.30f, 0.16f);
 
     public static readonly Color[] VoiceColors =
     {
@@ -89,7 +91,23 @@ public static class HouseBuilder
         sun.intensity = 0.75f;
         sun.shadows = LightShadows.None;
         sunGo.transform.localRotation = Quaternion.Euler(50f, -24f, 0f);
+        BuildSockets(room);
         return room;
+    }
+
+    /// <summary>
+    /// 归位插槽：每个构件原位留一个略小的同形块。
+    /// 构件在原位时它被整个包住看不见；构件一离开，原位就露出一块暖色空位，
+    /// 评委一眼能看出「缺的是这一块」，不用靠声音猜。
+    /// 插槽没有碰撞体，名字也不含挡路关键词，不会影响瞄准判定。
+    /// </summary>
+    static void BuildSockets(Transform room)
+    {
+        for (var i = 0; i < StageGeometry.Spots.Length; i++)
+        {
+            var spot = StageGeometry.Spots[i];
+            Slab(room, "空位-" + spot.Name, spot.Home, spot.Scale * StageGeometry.SocketRatio, Socket, false);
+        }
     }
 
     public static void AttachToOrigin(Transform room, Transform origin)

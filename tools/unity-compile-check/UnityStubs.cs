@@ -316,6 +316,8 @@ namespace UnityEngine
         public void SetColor(int id, Color value) { }
         public void SetFloat(string name, float value) { }
         public void SetFloat(int id, float value) { }
+        public float GetFloat(string name) => 0f;
+        public float GetFloat(int id) => 0f;
         public void SetVector(string name, Vector3 value) { }
         public void SetVector(int id, Vector3 value) { }
         public Color GetColor(string name) => Color.white;

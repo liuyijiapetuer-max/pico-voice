@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 演出修正器：把三处「戴上头显就露馅」的硬伤在运行时补掉，不依赖关卡脚本的调用顺序。
+/// 演出修正器：把「戴上头显就露馅」的硬伤在运行时补掉，不依赖关卡脚本的调用顺序。
 ///
 /// 1. 视野：60 度垂直 FOV 在 1:1 的头显里是明显 tunnel vision，房间会缩在屏幕中央一小块。
 ///    72 度接近 PICO 4 的原生视场，门框也才能进画。
@@ -13,6 +13,7 @@ using UnityEngine.UI;
 ///    这里每帧把朝向改对，并关掉自带 billboard 的组件，避免两个 LateUpdate 抢同一个旋转。
 /// 3. 构件名牌：原来一律浮在构件正上方 0.48 米。地板和屋顶那两块会飘到视野外，
 ///    评委根本看不到「音量」「音色」这两个名字。
+/// 4. 全屋明暗：缺一块就暗，四块都归位就亮。整套材质共用一份资产，改一处全屋生效。
 ///
 /// 这个类只读场景，不改关卡逻辑；关卡脚本若自己接管了这些对象，以关卡脚本为准。
 /// 放在独立文件里，是为了不去改 HudPresenter.cs——那个文件工程线正在动。
@@ -23,9 +24,19 @@ public sealed class StagePolish : MonoBehaviour
     const string PanelName = "说明";
     const string TagName = "标签";
 
+    /// <summary>四块都在原位时的环境光。</summary>
+    const float AmbientWhole = 0.30f;
+    /// <summary>缺一块时的环境光。房子暗下来，评委立刻知道它没合上。</summary>
+    const float AmbientBroken = 0.20f;
+    /// <summary>算不算离开原位的距离阈值。</summary>
+    const float OutThreshold = 0.05f;
+
+    static readonly int AmbientId = Shader.PropertyToID("_Ambient");
+
     bool panelPlaced;
     bool announced;
     bool driftChecked;
+    int lastMissing = -1;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot()
@@ -49,12 +60,16 @@ public sealed class StagePolish : MonoBehaviour
 
         PlacePanel(roomT, eye);
         PlaceTags(roomT, eye);
+        UpdateRoomMood(roomT);
 
         if (!announced)
         {
             announced = true;
             Debug.Log("声之建筑 演出修正已接管：FOV " + StageGeometry.FieldOfView
-                      + "，说明面板与构件名牌已正对眼睛");
+                      + "，说明面板与构件名牌已正对眼睛；着色器=" + ShaderName()
+                      + "；眼睛在房子坐标 " + roomT.InverseTransformPoint(eye).x.ToString("0.##")
+                      + ", " + roomT.InverseTransformPoint(eye).y.ToString("0.##")
+                      + ", " + roomT.InverseTransformPoint(eye).z.ToString("0.##"));
         }
 
         if (!driftChecked)
@@ -97,6 +112,35 @@ public sealed class StagePolish : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// 全屋明暗跟着完整度走：缺一块就暗一点，四块都归位就亮起来。
+    /// 缺几块每次变化都报一行日志，装机后看日志就能确认进度，不用盯画面。
+    /// </summary>
+    void UpdateRoomMood(Transform room)
+    {
+        var missing = 0;
+        for (var i = 0; i < StageGeometry.Spots.Length; i++)
+        {
+            var spot = StageGeometry.Spots[i];
+            var member = FindMember(room, spot.Name);
+            if (member == null) continue;
+            var local = room.InverseTransformPoint(member.position);
+            if (Vector3.Distance(local, spot.Home) > OutThreshold) missing++;
+        }
+
+        if (missing != lastMissing)
+        {
+            lastMissing = missing;
+            Debug.Log("声之建筑 房子完整度：缺 " + missing + " 块");
+        }
+
+        var material = RoomMaterial.Shared();
+        if (material == null) return;
+        var target = missing > 0 ? AmbientBroken : AmbientWhole;
+        var current = material.GetFloat(AmbientId);
+        material.SetFloat(AmbientId, Mathf.Lerp(current, target, Time.deltaTime * 2f));
+    }
+
     static Transform FindMember(Transform room, string memberName)
     {
         for (var i = 0; i < room.childCount; i++)
@@ -132,6 +176,15 @@ public sealed class StagePolish : MonoBehaviour
             if (typeName.IndexOf("Billboard", StringComparison.OrdinalIgnoreCase) < 0) continue;
             behaviour.enabled = false;
         }
+    }
+
+    static string ShaderName()
+    {
+        var material = RoomMaterial.Shared();
+        if (material == null) return "—";
+        var shader = material.shader;
+        if (shader == null) return "—";
+        return shader.name;
     }
 
     /// <summary>

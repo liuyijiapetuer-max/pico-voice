@@ -66,8 +66,12 @@ public static class StageGeometry
     /// </summary>
     public static readonly string[] FlatNames =
     {
-        "外平台", "压边石", "地面纵条", "地面横条", "接地暗斑", "基座"
+        "外平台", "压边石", "地面纵条", "地面横条", "接地暗斑", "基座",
+        "空位-音高", "空位-节奏", "空位-音量", "空位-音色"
     };
+
+    /// <summary>归位插槽相对构件的缩放比。小于 1 才被构件整个包住、平时看不见。</summary>
+    public const float SocketRatio = 0.92f;
 
     /// <summary>遮挡体判定用的关键词，和 HouseBuilder.Occluded 保持一致。</summary>
     public static readonly string[] OccluderKeys = { "墙", "壁", "门", "柱" };
@@ -192,6 +196,14 @@ public static class StageGeometry
                 return "贴地构件「" + name + "」名字里带「" + OccluderKeys[k]
                        + "」，会被当成挡路构件，瞄准会误判为被挡";
             }
+        }
+
+        for (var i = 0; i < Spots.Length; i++)
+        {
+            var spot = Spots[i];
+            var socket = spot.Scale * SocketRatio;
+            if (socket.x >= spot.Scale.x || socket.y >= spot.Scale.y || socket.z >= spot.Scale.z)
+                return "「" + spot.Name + "」的归位插槽不比构件小，构件在原位时插槽会露在外面";
         }
 
         return null;

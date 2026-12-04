@@ -31,7 +31,8 @@ public static class RoomMaterial
         renderer.SetPropertyBlock(block);
     }
 
-    static Material Shared()
+    /// <summary>全屋共用的那一份材质资产。演出修正器要改全屋明暗时用这个。</summary>
+    public static Material Shared()
     {
         if (shared != null) return shared;
 
