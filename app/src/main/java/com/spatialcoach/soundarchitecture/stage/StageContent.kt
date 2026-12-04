@@ -31,6 +31,7 @@ import com.pico.spatial.ui.foundation.dsl.registerSystem
 import com.pico.spatial.ui.foundation.dsl.unregisterSystem
 import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
 import com.spatialcoach.soundarchitecture.audio.AnalysisBus
+import com.spatialcoach.soundarchitecture.audio.AppPhase
 import com.spatialcoach.soundarchitecture.audio.CorrectionClipPlayer
 import com.spatialcoach.soundarchitecture.audio.EvaluationPolicy
 import com.spatialcoach.soundarchitecture.audio.FileDemoPlayer
@@ -107,6 +108,9 @@ fun StageContent() {
         RunLog.line("空间会话就绪", "stage=${WorkspaceWindows.STAGE}")
         delay(32)
         val built = try {
+            // 注意：PICO Spatial 的 ECS 调用必须在 Android 主线程上做，不能挪到后台线程。
+            // 贴图上传会阻塞调用线程，所以全场只上传一张白贴图（见 SolidTextures），
+            // 颜色走材质基色；否则上百次上传会把主线程堵过 5 秒输入超时，冷启动被判 ANR。
             SoundField().also { it.mountOverlay() }
         } catch (thrown: Throwable) {
             RunLog.line("异常", "场景 ${thrown.javaClass.simpleName} ${thrown.message}")
@@ -321,6 +325,32 @@ fun StageContent() {
         }
     }
 
+    // 选了身份就把他那条线需要的窗打开：练习线开教练窗，专业线再开频谱与动态窗。
+    LaunchedEffect(AnalysisBus.phase) {
+        when (AnalysisBus.phase) {
+            AppPhase.WELCOME -> Unit
+            AppPhase.PRACTICE -> {
+                runCatching { navigator.openWindowContainer(WorkspaceWindows.COACH) }
+                    .onFailure { RunLog.line("异常", "教练窗 ${it.javaClass.simpleName} ${it.message}") }
+            }
+            AppPhase.PROFESSIONAL -> {
+                runCatching { navigator.openWindowContainer(WorkspaceWindows.COACH) }
+                delay(700)
+                runCatching { navigator.openWindowContainer(WorkspaceWindows.SPECTRUM) }
+                delay(700)
+                runCatching { navigator.openWindowContainer(WorkspaceWindows.DYNAMICS) }
+            }
+        }
+    }
+
+    // 控制台窗点了「打开频谱窗与动态窗」。
+    LaunchedEffect(AnalysisBus.openAnalysisRequest) {
+        if (AnalysisBus.openAnalysisRequest <= 0) return@LaunchedEffect
+        runCatching { navigator.openWindowContainer(WorkspaceWindows.SPECTRUM) }
+        delay(700)
+        runCatching { navigator.openWindowContainer(WorkspaceWindows.DYNAMICS) }
+    }
+
     DisposableEffect(field) {
         val scene = field
         if (scene != null) {
@@ -417,6 +447,11 @@ fun StageContent() {
             ) { content, _ ->
                 content.addEntity(scene.root)
                 content.addEntity(scene.floorEntity)
+            }
+        }
+        if (AnalysisBus.phase == AppPhase.PRACTICE) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomStart) {
+                PurposeCard(Modifier.padding(16.dp))
             }
         }
         if (showCover) {

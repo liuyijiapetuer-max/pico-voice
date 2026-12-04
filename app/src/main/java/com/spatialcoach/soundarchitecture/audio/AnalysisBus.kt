@@ -18,6 +18,13 @@ object AnalysisBus {
     var mode by mutableStateOf(ViewMode.PROFESSIONAL)
         private set
 
+    /**
+     * 应用阶段。启动时先停在 WELCOME，把用途说清楚再让用户选身份，
+     * 不再用一句机制说明当开场。
+     */
+    var phase by mutableStateOf(AppPhase.WELCOME)
+        private set
+
     var frame by mutableStateOf(AnalysisFrame.silent())
         private set
 
@@ -178,6 +185,47 @@ object AnalysisBus {
     fun toggleMode() {
         mode = if (mode == ViewMode.PROFESSIONAL) ViewMode.PRACTICE else ViewMode.PROFESSIONAL
     }
+
+    /** 开场：用户选了「我在练琴」。 */
+    fun enterPractice() {
+        phase = AppPhase.PRACTICE
+        mode = ViewMode.PRACTICE
+        practiceStatus = "练习线：先听一遍示范，再录你自己的那一遍。"
+    }
+
+    /** 开场：用户选了「我在工作」。 */
+    fun enterProfessional() {
+        phase = AppPhase.PROFESSIONAL
+        mode = ViewMode.PROFESSIONAL
+        practiceStatus = "专业线：导入一段录音，走进频谱里找问题段，再做修音对照。"
+    }
+
+    /** 回到开场，用户可以换身份。 */
+    fun backToWelcome() {
+        phase = AppPhase.WELCOME
+    }
+
+    /**
+     * 请求打开频谱窗与动态窗。舞台侧订阅这个计数变化。
+     * 放在这里是为了让控制台窗不必自己拿空间导航器。
+     */
+    var openAnalysisRequest by mutableStateOf(0)
+        private set
+
+    fun requestOpenAnalysisWindows() {
+        openAnalysisRequest += 1
+    }
+
+    /**
+     * 两次实时采集之间的比较。开麦与 MIDI 每采一次产生一条 take，
+     * 上一条留在 previousLiveAlignment 里，这里按同一套对齐口径比。
+     */
+    val liveComparison: TakeComparison?
+        get() {
+            val previous = previousLiveAlignment ?: return null
+            val current = liveAlignment ?: return null
+            return TakeComparator.compare(previous.take, current.take)
+        }
 
     fun publish(next: AnalysisFrame) {
         frame = next

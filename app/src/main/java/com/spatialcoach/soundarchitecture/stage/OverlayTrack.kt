@@ -154,11 +154,8 @@ class OverlayTrack(parent: Entity) {
     }
 
     private fun model(mesh: MeshResource, color: Long, name: String): ModelEntity {
-        val material = com.pico.spatial.core.ecs.resource.UnlitMaterial.create(BlendingMode.TRANSPARENT).apply {
-            setBaseColorTexture(SolidTextures.color(color.toInt()))
-            setCullingMode(MaterialCullingMode.NONE)
-            setOpacity(opacityOf(color))
-        }
+        // 同色共用一份材质：28 个槽乘 7 个实体不产生成倍的上传。
+        val material = StageMaterials.glass(color.toInt(), opacityOf(color))
         return ModelEntity(mesh, material).apply {
             setName(name)
             components[InteractableComponent::class.java] = InteractableComponent()
@@ -192,10 +189,10 @@ class OverlayTrack(parent: Entity) {
         private const val POOL = 28
         private val StageY = 0.9f
         // 青灰玻璃、白线框、香槟金偏差；深石墨背景由舞台地板提供。
-        private const val CYAN_GLASS = 0x9968C5D0L
-        private const val WIRE_WHITE = 0x66E8EEF4L
-        private const val DASH_CYAN = 0x5568C5D0L
-        private const val CHAMPAGNE = 0xE6D4B483L
-        private const val GRID = 0x332A3344L
+        private val CYAN_GLASS = StagePalette.OVERLAY_GLASS.toLong() and 0xFFFFFFFFL
+        private val WIRE_WHITE = StagePalette.OVERLAY_WIRE.toLong() and 0xFFFFFFFFL
+        private val DASH_CYAN = StagePalette.OVERLAY_DASH.toLong() and 0xFFFFFFFFL
+        private val CHAMPAGNE = StagePalette.OVERLAY_CHAMPAGNE.toLong() and 0xFFFFFFFFL
+        private val GRID = StagePalette.OVERLAY_GRID.toLong() and 0xFFFFFFFFL
     }
 }

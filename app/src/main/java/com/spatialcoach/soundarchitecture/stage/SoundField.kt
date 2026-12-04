@@ -56,13 +56,12 @@ class SoundField {
             StageCue.picked = value
         }
 
-    private val solidTextures: Map<HouseLayout.Storey, TextureResource>
-    private val pickedTextures: Map<HouseLayout.Storey, TextureResource> = mapOf(
-        HouseLayout.Storey.FOUNDATION to SolidTextures.color(0xFFFFB15A.toInt()),
-        HouseLayout.Storey.WALL to SolidTextures.color(0xFF7EC8FF.toInt()),
-        HouseLayout.Storey.ROOF to SolidTextures.color(0xFFFF8FB8.toInt()),
+    private val solidColors: Map<HouseLayout.Storey, Int>
+    private val pickedColors: Map<HouseLayout.Storey, Int> = mapOf(
+        HouseLayout.Storey.FOUNDATION to StagePalette.PICK_FOUNDATION,
+        HouseLayout.Storey.WALL to StagePalette.PICK_WALL,
+        HouseLayout.Storey.ROOF to StagePalette.PICK_ROOF,
     )
-    private val crackedTextures: Map<HouseLayout.Storey, TextureResource>
     private val targetMarker: ModelEntity
     private val currentMarker: ModelEntity
     private val ruler: ModelEntity
@@ -75,8 +74,8 @@ class SoundField {
     private val correctionMarks: List<ModelEntity>
     private val pickPlates: Map<HouseLayout.Storey, ModelEntity>
     private val plateMaterials: Map<HouseLayout.Storey, UnlitMaterial>
-    private val plateIdle: Map<HouseLayout.Storey, TextureResource>
-    private val plateLit: Map<HouseLayout.Storey, TextureResource>
+    private val plateIdleColors: Map<HouseLayout.Storey, Int>
+    private val plateLitColors: Map<HouseLayout.Storey, Int>
 
     init {
         val boxModel = SoundMeshes.unitBox()
@@ -86,21 +85,17 @@ class SoundField {
             name = "SaHouseBand",
         )
         // 色值沿用本文件已有舞台色，不为缺陷墙另发明主题色。
-        solidTextures = mapOf(
-            HouseLayout.Storey.FOUNDATION to SolidTextures.color(0xE6C48A7A.toInt()),
-            HouseLayout.Storey.WALL to SolidTextures.color(0x99D4B483.toInt()),
-            HouseLayout.Storey.ROOF to SolidTextures.color(0xFF8A97AD.toInt()),
-        )
-        crackedTextures = mapOf(
-            HouseLayout.Storey.FOUNDATION to SolidTextures.cracked(0xCCE07A5F.toInt()),
-            HouseLayout.Storey.WALL to SolidTextures.cracked(0xCCE07A5F.toInt()),
-            HouseLayout.Storey.ROOF to SolidTextures.cracked(0xCCE07A5F.toInt()),
+        solidColors = mapOf(
+            HouseLayout.Storey.FOUNDATION to StagePalette.SOLID_FOUNDATION,
+            HouseLayout.Storey.WALL to StagePalette.SOLID_WALL,
+            HouseLayout.Storey.ROOF to StagePalette.SOLID_ROOF,
         )
         val materials = ArrayList<UnlitMaterial>(BANDS)
         wedges = (0 until BANDS).map { i ->
             val storey = HouseLayout.storeyForBand(i)
             val mat = UnlitMaterial.create().apply {
-                setBaseColorTexture(solidTextures.getValue(storey))
+                setBaseColorTexture(SolidTextures.white())
+                setBaseColor(SolidTextures.color4(solidColors.getValue(storey)))
             }
             materials += mat
             val pose = HouseLayout.poseForBand(i)
@@ -123,7 +118,8 @@ class SoundField {
             name = "SaRod",
         )
         val rodMat = UnlitMaterial.create().apply {
-            setBaseColorTexture(SolidTextures.color(0xFF8A97AD.toInt()))
+            setBaseColorTexture(SolidTextures.white())
+            setBaseColor(SolidTextures.color4(StagePalette.ROD))
         }
         ruler = ModelEntity(rodRes, rodMat).apply {
             setName("SaPitchRuler")
@@ -146,10 +142,12 @@ class SoundField {
         }
 
         val targetMat = UnlitMaterial.create().apply {
-            setBaseColorTexture(SolidTextures.color(0xFF7DCEA0.toInt()))
+            setBaseColorTexture(SolidTextures.white())
+            setBaseColor(SolidTextures.color4(StagePalette.TARGET))
         }
         val currentMat = UnlitMaterial.create().apply {
-            setBaseColorTexture(SolidTextures.color(0xFFE8C48A.toInt()))
+            setBaseColorTexture(SolidTextures.white())
+            setBaseColor(SolidTextures.color4(StagePalette.CURRENT))
         }
         val sphere = MeshResource.createSphere(0.07f)
         targetMarker = ModelEntity(sphere, targetMat).apply {
@@ -164,7 +162,8 @@ class SoundField {
         }
 
         val stemMat = UnlitMaterial.create(BlendingMode.TRANSPARENT).apply {
-            setBaseColorTexture(SolidTextures.color(0xCCE07A5F.toInt()))
+            setBaseColorTexture(SolidTextures.white())
+            setBaseColor(SolidTextures.color4(StagePalette.ERROR_STEM))
             setCullingMode(MaterialCullingMode.NONE)
             setOpacity(0.85f)
         }
@@ -176,7 +175,8 @@ class SoundField {
 
         val disc = SoundMeshes.disc(2.4f)
         val floorMat = UnlitMaterial.create().apply {
-            setBaseColorTexture(SolidTextures.color(0xFF0B0E14.toInt()))
+            setBaseColorTexture(SolidTextures.white())
+            setBaseColor(SolidTextures.color4(StagePalette.FLOOR))
         }
         floor = ModelEntity(
             MeshResource.createWithMeshModel(
@@ -192,7 +192,8 @@ class SoundField {
 
         // 门洞外挡一层，避免一眼只看见模拟器客厅。
         val backdropMat = UnlitMaterial.create().apply {
-            setBaseColorTexture(SolidTextures.color(0xFF141A24.toInt()))
+            setBaseColorTexture(SolidTextures.white())
+            setBaseColor(SolidTextures.color4(StagePalette.BACKDROP))
         }
         ModelEntity(boxRes, backdropMat).apply {
             setName("SaBackdrop")
@@ -206,15 +207,15 @@ class SoundField {
         // 层牌在音高尺左侧，竖向间距 0.60，牌高固定 0.28。名字不画在贴图上。
         val plateZ = -1.42f
         val columnX = -0.78f
-        plateIdle = mapOf(
-            HouseLayout.Storey.FOUNDATION to SolidTextures.color(0xFFFFB15A.toInt()),
-            HouseLayout.Storey.WALL to SolidTextures.color(0xFF7EC8FF.toInt()),
-            HouseLayout.Storey.ROOF to SolidTextures.color(0xFFFF8FB8.toInt()),
+        plateIdleColors = mapOf(
+            HouseLayout.Storey.FOUNDATION to StagePalette.PICK_FOUNDATION,
+            HouseLayout.Storey.WALL to StagePalette.PICK_WALL,
+            HouseLayout.Storey.ROOF to StagePalette.PICK_ROOF,
         )
-        plateLit = mapOf(
-            HouseLayout.Storey.FOUNDATION to SolidTextures.color(0xFFFFE2B8.toInt()),
-            HouseLayout.Storey.WALL to SolidTextures.color(0xFFE7F6FF.toInt()),
-            HouseLayout.Storey.ROOF to SolidTextures.color(0xFFFFD6E8.toInt()),
+        plateLitColors = mapOf(
+            HouseLayout.Storey.FOUNDATION to StagePalette.PLATE_LIT_FOUNDATION,
+            HouseLayout.Storey.WALL to StagePalette.PLATE_LIT_WALL,
+            HouseLayout.Storey.ROOF to StagePalette.PLATE_LIT_ROOF,
         )
         val plateOrder = listOf(
             HouseLayout.Storey.FOUNDATION,
@@ -225,7 +226,8 @@ class SoundField {
         val plateMats = HashMap<HouseLayout.Storey, UnlitMaterial>()
         pickPlates = plateOrder.mapIndexed { index, storey ->
             val mat = UnlitMaterial.create().apply {
-                setBaseColorTexture(plateIdle.getValue(storey))
+                setBaseColorTexture(SolidTextures.white())
+                setBaseColor(SolidTextures.color4(plateIdleColors.getValue(storey)))
                 setCullingMode(MaterialCullingMode.NONE)
             }
             plateMats[storey] = mat
@@ -241,7 +243,8 @@ class SoundField {
         plateMaterials = plateMats
 
         val probeMat = UnlitMaterial.create(BlendingMode.TRANSPARENT).apply {
-            setBaseColorTexture(SolidTextures.color(0xCCF3D5A0.toInt()))
+            setBaseColorTexture(SolidTextures.white())
+            setBaseColor(SolidTextures.color4(StagePalette.PROBE))
             setCullingMode(MaterialCullingMode.NONE)
             setOpacity(0.9f)
         }
@@ -255,7 +258,8 @@ class SoundField {
         }
 
         val fanMat = UnlitMaterial.create(BlendingMode.TRANSPARENT).apply {
-            setBaseColorTexture(SolidTextures.color(0xCC68C5D0.toInt()))
+            setBaseColorTexture(SolidTextures.white())
+            setBaseColor(SolidTextures.color4(StagePalette.FAN))
             setCullingMode(MaterialCullingMode.NONE)
             setOpacity(0.9f)
         }
@@ -269,7 +273,8 @@ class SoundField {
         }
 
         val hitMat = UnlitMaterial.create(BlendingMode.TRANSPARENT).apply {
-            setBaseColorTexture(SolidTextures.color(0x11E8C48A.toInt()))
+            setBaseColorTexture(SolidTextures.white())
+            setBaseColor(SolidTextures.color4(StagePalette.RULER_HIT))
             setCullingMode(MaterialCullingMode.NONE)
             setOpacity(0.04f)
         }
@@ -283,12 +288,14 @@ class SoundField {
         }
 
         val corrMatBefore = UnlitMaterial.create(BlendingMode.TRANSPARENT).apply {
-            setBaseColorTexture(SolidTextures.color(0x99D4B483.toInt()))
+            setBaseColorTexture(SolidTextures.white())
+            setBaseColor(SolidTextures.color4(StagePalette.CORRECTION_BEFORE))
             setCullingMode(MaterialCullingMode.NONE)
             setOpacity(0.75f)
         }
         val corrMatAfter = UnlitMaterial.create(BlendingMode.TRANSPARENT).apply {
-            setBaseColorTexture(SolidTextures.color(0x997BA8B5.toInt()))
+            setBaseColorTexture(SolidTextures.white())
+            setBaseColor(SolidTextures.color4(StagePalette.CORRECTION_AFTER))
             setCullingMode(MaterialCullingMode.NONE)
             setOpacity(0.8f)
         }
@@ -359,20 +366,30 @@ class SoundField {
         val chosen = picked
         for (i in wedges.indices) {
             val storey = HouseLayout.storeyForBand(i)
-            val texture = when {
-                chosen != null && storey == chosen -> pickedTextures.getValue(storey)
-                i in flagged -> crackedTextures.getValue(storey)
-                else -> solidTextures.getValue(storey)
+            val mat = bandMaterials[i]
+            when {
+                chosen != null && storey == chosen -> {
+                    mat.setBaseColorTexture(SolidTextures.white())
+                    mat.setBaseColor(SolidTextures.color4(pickedColors.getValue(storey)))
+                }
+                i in flagged -> {
+                    // 裂纹贴图自带颜色，基色给白。
+                    mat.setBaseColorTexture(SolidTextures.crackedTexture)
+                    mat.setBaseColor(SolidTextures.color4(0xFFFFFFFF.toInt()))
+                }
+                else -> {
+                    mat.setBaseColorTexture(SolidTextures.white())
+                    mat.setBaseColor(SolidTextures.color4(solidColors.getValue(storey)))
+                }
             }
-            bandMaterials[i].setBaseColorTexture(texture)
         }
     }
 
     private fun refreshPickPlates() {
         val chosen = picked
         for ((storey, mat) in plateMaterials) {
-            val texture = if (storey == chosen) plateLit.getValue(storey) else plateIdle.getValue(storey)
-            mat.setBaseColorTexture(texture)
+            val argb = if (storey == chosen) plateLitColors.getValue(storey) else plateIdleColors.getValue(storey)
+            mat.setBaseColor(SolidTextures.color4(argb))
         }
     }
 

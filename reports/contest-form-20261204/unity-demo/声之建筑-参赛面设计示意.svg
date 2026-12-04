@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" font-family="Noto Sans SC, Source Han Sans SC, Microsoft YaHei, sans-serif">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a2130"/>
+      <stop offset="1" stop-color="#0b0e14"/>
+    </linearGradient>
+    <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9a97a"/>
+      <stop offset="1" stop-color="#8d7350"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1440" height="900" fill="url(#sky)"/>
+
+  <text x="60" y="64" fill="#d4b483" font-size="34">声之建筑 · Unity 参赛面设计示意</text>
+  <text x="60" y="98" fill="#8a97ad" font-size="18">手绘示意图，不是渲染截图。实拍画面以 Android 参赛包在设备上的运行结果为准。</text>
+
+  <!-- 门框：暖铜色，全场唯一暖色焦点 -->
+  <g>
+    <rect x="470" y="170" width="26" height="520" fill="#b98a52"/>
+    <rect x="944" y="170" width="26" height="520" fill="#b98a52"/>
+    <rect x="470" y="170" width="500" height="26" fill="#b98a52"/>
+    <text x="720" y="150" fill="#b98a52" font-size="17" text-anchor="middle">门框（暖铜）· 门洞半宽 1.09 m</text>
+  </g>
+
+  <!-- 屋顶层：高频 音色 -->
+  <g>
+    <polygon points="496,196 944,196 1020,268 420,268" fill="#8a97ad"/>
+    <text x="720" y="240" fill="#141a24" font-size="18" text-anchor="middle">屋顶 · 音色（高频 12 带）</text>
+  </g>
+
+  <!-- 墙层：中频 音高 -->
+  <g>
+    <rect x="496" y="268" width="448" height="230" fill="#99d4b483"/>
+    <text x="720" y="390" fill="#141a24" font-size="20" text-anchor="middle">墙 · 音高（中频 12 带）</text>
+  </g>
+
+  <!-- 地板层：低频 音量 -->
+  <g>
+    <rect x="420" y="498" width="600" height="192" fill="url(#floorG)"/>
+    <text x="720" y="600" fill="#141a24" font-size="20" text-anchor="middle">地板 · 音量（低频 12 带）</text>
+  </g>
+
+  <!-- 频带条：每层 12 根 -->
+  <g fill="#e8c48a" opacity="0.85">
+    <rect x="512" y="286" width="18" height="196"/>
+    <rect x="538" y="286" width="18" height="196"/>
+    <rect x="564" y="286" width="18" height="196"/>
+    <rect x="590" y="286" width="18" height="196"/>
+    <rect x="616" y="286" width="18" height="196"/>
+    <rect x="642" y="286" width="18" height="196"/>
+    <rect x="668" y="286" width="18" height="196"/>
+    <rect x="694" y="286" width="18" height="196"/>
+    <rect x="720" y="286" width="18" height="196"/>
+    <rect x="746" y="286" width="18" height="196"/>
+    <rect x="772" y="286" width="18" height="196"/>
+    <rect x="798" y="286" width="18" height="196"/>
+  </g>
+  <g fill="#7dcea0" opacity="0.85">
+    <rect x="512" y="516" width="18" height="156"/>
+    <rect x="538" y="516" width="18" height="156"/>
+    <rect x="564" y="516" width="18" height="156"/>
+    <rect x="590" y="516" width="18" height="156"/>
+    <rect x="616" y="516" width="18" height="156"/>
+    <rect x="642" y="516" width="18" height="156"/>
+    <rect x="668" y="516" width="18" height="156"/>
+    <rect x="694" y="516" width="18" height="156"/>
+    <rect x="720" y="516" width="18" height="156"/>
+    <rect x="746" y="516" width="18" height="156"/>
+    <rect x="772" y="516" width="18" height="156"/>
+    <rect x="798" y="516" width="18" height="156"/>
+  </g>
+
+  <!-- 立柱：节奏 -->
+  <rect x="870" y="240" width="28" height="258" fill="#e8c48a"/>
+  <text x="884" y="228" fill="#e8c48a" font-size="16" text-anchor="middle">立柱 · 节奏</text>
+
+  <!-- 音高尺与当前音 -->
+  <rect x="708" y="210" width="8" height="470" fill="#8a97ad"/>
+  <g fill="#8a97ad">
+    <rect x="690" y="250" width="44" height="6"/>
+    <rect x="690" y="350" width="44" height="6"/>
+    <rect x="690" y="450" width="44" height="6"/>
+    <rect x="690" y="550" width="44" height="6"/>
+    <rect x="690" y="630" width="44" height="6"/>
+  </g>
+  <circle cx="712" cy="452" r="16" fill="#7dcea0"/>
+  <text x="770" y="430" fill="#7dcea0" font-size="15">当前音（绿点）</text>
+
+  <!-- 层牌 -->
+  <g font-size="17">
+    <rect x="150" y="250" width="220" height="64" fill="#243044" stroke="#ffb15a"/>
+    <text x="260" y="290" fill="#ffb15a" text-anchor="middle">地板 · 音量</text>
+    <rect x="150" y="340" width="220" height="64" fill="#243044" stroke="#7ec8ff"/>
+    <text x="260" y="380" fill="#7ec8ff" text-anchor="middle">墙 · 音高</text>
+    <rect x="150" y="430" width="220" height="64" fill="#243044" stroke="#ff8fb8"/>
+    <text x="260" y="470" fill="#ff8fb8" text-anchor="middle">屋顶 · 音色</text>
+    <text x="260" y="530" fill="#8a97ad" font-size="14" text-anchor="middle">层牌在音高尺左侧，点一下就亮</text>
+  </g>
+
+  <!-- 归位插槽：构件离开原位后露出的暖色空位 -->
+  <g>
+    <rect x="1080" y="250" width="250" height="120" fill="#241f1a" stroke="#b98a52" stroke-width="2"/>
+    <text x="1205" y="300" fill="#b98a52" font-size="16" text-anchor="middle">构件的原位</text>
+    <text x="1205" y="330" fill="#8a97ad" font-size="14" text-anchor="middle">离开即露出暖色空位</text>
+    <rect x="1080" y="400" width="250" height="120" fill="#241f1a" stroke="#b98a52" stroke-width="2"/>
+    <text x="1205" y="450" fill="#b98a52" font-size="16" text-anchor="middle">四个归位插槽</text>
+    <text x="1205" y="480" fill="#8a97ad" font-size="14" text-anchor="middle">缺一块就暗，四块齐就亮</text>
+    <text x="1205" y="570" fill="#8a97ad" font-size="14" text-anchor="middle">立柱 · 砌墙 · 收口 · 合龙</text>
+  </g>
+
+  <!-- 站位 -->
+  <g>
+    <rect x="600" y="690" width="240" height="70" fill="#151a24" stroke="#2a3344"/>
+    <text x="720" y="722" fill="#8a97ad" font-size="15" text-anchor="middle">门前平台 · 站位在门槛外 0.8 m</text>
+    <text x="720" y="748" fill="#8a97ad" font-size="14" text-anchor="middle">眼高 1.6 m，正前方是门楣与左右门框</text>
+  </g>
+
+  <text x="60" y="850" fill="#8a97ad" font-size="15">几何结论：门平面视锥半宽 1.27 m ＞ 门洞半宽 1.09 m，所以站在门口就能看见门框内缘与整栋房子。</text>
+</svg>

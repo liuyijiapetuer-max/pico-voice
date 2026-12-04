@@ -35,7 +35,7 @@ fun mainApp(scope: SpatialAppScope) =
         WindowContainer(
             id = WorkspaceWindows.CUE,
             form = Form.Planar,
-            defaultSize = WindowContainerSize(width = 980.dp, height = 360.dp),
+            defaultSize = WindowContainerSize(width = 1180.dp, height = 600.dp),
             resizeType = ContainerResizeType.ContentMinSize,
             defaultResizeRestriction = ContainerResizeRestriction.NonUniformResizable,
             enableMaterialBackground = false,

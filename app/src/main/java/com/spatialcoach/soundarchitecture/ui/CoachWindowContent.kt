@@ -19,11 +19,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pico.spatial.ui.design.Text
 import com.spatialcoach.soundarchitecture.audio.AnalysisBus
+import com.spatialcoach.soundarchitecture.audio.ImportSlot
 import com.spatialcoach.soundarchitecture.audio.StatusTone
 import com.spatialcoach.soundarchitecture.audio.CorrectionListenSide
 import com.spatialcoach.soundarchitecture.audio.CorrectionModeGate
@@ -52,46 +55,10 @@ fun CoachWindowContent() {
     val comparison = AnalysisBus.comparison
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var referenceConfirmed by remember { mutableStateOf(false) }
-    var pendingSlot by remember { mutableStateOf<String?>(null) }
-
-    val openWav = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
-        val slot = pendingSlot
-        pendingSlot = null
-        if (uri == null) {
-            AnalysisBus.onImportCancelled()
-            return@rememberLauncherForActivityResult
-        }
-        if (!referenceConfirmed || slot == null) {
-            AnalysisBus.failImport("未确认固定练习谱，或导入槽位无效。")
-            return@rememberLauncherForActivityResult
-        }
-        val token = AnalysisBus.beginUserImport(slot)
-        if (token == null) {
-            AnalysisBus.failImport("导入槽位无效。")
-            return@rememberLauncherForActivityResult
-        }
-        val job = scope.launch {
-            try {
-                val result = withContext(Dispatchers.IO) {
-                    UserWavImporter.load(
-                        context,
-                        uri,
-                        takeId = slot,
-                        referenceConfirmed = AnalysisBus.userImports.state.referenceConfirmed,
-                        cancelled = { !isActive || !AnalysisBus.isImportCurrent(token) },
-                    )
-                }
-                ensureActive()
-                if (!AnalysisBus.isImportCurrent(token)) return@launch
-                AnalysisBus.publishUserImport(token, result)
-            } catch (e: CancellationException) {
-                AnalysisBus.onImportJobCancelled(token)
-                throw e
-            }
-        }
-        AnalysisBus.replaceImportJob(slot, job)
-    }
+    val referenceConfirmed = AnalysisBus.userImports.state.referenceConfirmed
+    val import = rememberUserWavImporter()
+    val importFirst = { import(ImportSlot.FIRST) }
+    val importRetake = { import(ImportSlot.RETAKE) }
 
     Column(
         Modifier
@@ -136,29 +103,37 @@ fun CoachWindowContent() {
         Spacer(Modifier.height(16.dp))
         Text("${AnalysisBus.currentInputLabel}。${AnalysisBus.currentDeviceNote}。", color = WindowTheme.Ink, fontSize = 12.sp)
 
-        Spacer(Modifier.height(16.dp))
-        OverlayCoachSection()
+        if (practice) {
+            // 步骤与按钮在舞台旁边的控制台窗，这里只留读数与口径。
+            Spacer(Modifier.height(16.dp))
+            Text(PRACTICE_LIMITS_LINE, color = WindowTheme.Ink, fontSize = 12.sp)
+        } else {
+            Spacer(Modifier.height(16.dp))
+            OverlayCoachSection()
 
-        if (CorrectionModeGate.correctionVisible(AnalysisBus.mode)) {
-            ProfessionalCorrectionPanel()
+            if (CorrectionModeGate.correctionVisible(AnalysisBus.mode)) {
+                ProfessionalCorrectionPanel()
+            }
         }
 
         Spacer(Modifier.height(24.dp))
-        Text("演奏复验 · 用户导入", color = WindowTheme.Amber, fontSize = 18.sp)
+        Text(if (practice) "这一遍的逐条明细" else "演奏复验 · 用户导入", color = WindowTheme.Amber, fontSize = 18.sp)
         Spacer(Modifier.height(8.dp))
-        Text(AnalysisBus.REVIEW_NOTE, color = WindowTheme.Ink, fontSize = 12.sp)
-        Spacer(Modifier.height(6.dp))
-        Text(
-            "固定练习谱 ${PracticeFragments.ID_V1} · 120 BPM · 原点 0 ms · 四拍谱面目标 A4 C5 G4 E4。不支持其他曲目。${ReviewText.SOURCE_DISCLAIMER}",
-            color = WindowTheme.Ink,
-            fontSize = 12.sp,
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(ReviewText.NEAREST_VS_TARGET, color = WindowTheme.Ink, fontSize = 12.sp)
-        Spacer(Modifier.height(6.dp))
-        Text(ReviewText.WINDOW_BIAS_NOTE, color = WindowTheme.Ink, fontSize = 12.sp)
-        Spacer(Modifier.height(6.dp))
-        Text("${ReviewText.LIMITS} ${ReviewText.REPEAT_LIMIT} 开头静音不会自动裁掉，也不会平移到与参考对齐。只接受 PCM16 单声道 44.1 kHz WAV。", color = WindowTheme.Ink, fontSize = 12.sp)
+        if (!practice) {
+            Text(AnalysisBus.REVIEW_NOTE, color = WindowTheme.Ink, fontSize = 12.sp)
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "固定练习谱 ${PracticeFragments.ID_V1} · 120 BPM · 原点 0 ms · 四拍谱面目标 A4 C5 G4 E4。不支持其他曲目。${ReviewText.SOURCE_DISCLAIMER}",
+                color = WindowTheme.Ink,
+                fontSize = 12.sp,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(ReviewText.NEAREST_VS_TARGET, color = WindowTheme.Ink, fontSize = 12.sp)
+            Spacer(Modifier.height(6.dp))
+            Text(ReviewText.WINDOW_BIAS_NOTE, color = WindowTheme.Ink, fontSize = 12.sp)
+            Spacer(Modifier.height(6.dp))
+            Text("${ReviewText.LIMITS} ${ReviewText.REPEAT_LIMIT} 开头静音不会自动裁掉，也不会平移到与参考对齐。只接受 PCM16 单声道 44.1 kHz WAV。", color = WindowTheme.Ink, fontSize = 12.sp)
+        }
         Spacer(Modifier.height(10.dp))
         Text(
             AnalysisBus.practiceStatus,
@@ -168,32 +143,19 @@ fun CoachWindowContent() {
             fontSize = 14.sp,
         )
         Spacer(Modifier.height(12.dp))
-        ReviewAction(
-            if (referenceConfirmed)
-                "已确认：这是 practice-melody-v1 的演奏（再点可取消确认）"
-            else
-                "确认这是 practice-melody-v1（四拍 A4–C5–G4–E4）的演奏，然后才能导入",
-        ) {
-            referenceConfirmed = !referenceConfirmed
-            AnalysisBus.setPracticeReferenceConfirmed(referenceConfirmed)
-        }
-        ReviewAction("导入第一遍（系统选文件）") {
-            if (!referenceConfirmed) {
-                AnalysisBus.failImport("请先确认固定练习谱。")
-            } else {
-                pendingSlot = "first"
-                openWav.launch(arrayOf("audio/wav", "audio/x-wav", "audio/wave", "audio/*"))
+        if (!practice) {
+            ReviewAction(
+                if (referenceConfirmed)
+                    "已确认：这是 practice-melody-v1 的演奏（再点可取消确认）"
+                else
+                    "确认这是 practice-melody-v1（四拍 A4–C5–G4–E4）的演奏，然后才能导入",
+            ) {
+                AnalysisBus.setPracticeReferenceConfirmed(!referenceConfirmed)
             }
+            ReviewAction("导入第一遍（系统选文件）") { importFirst() }
+            ReviewAction("导入重奏（系统选文件）") { importRetake() }
+            ReviewAction("比较第一遍与重奏") { AnalysisBus.compareTakes() }
         }
-        ReviewAction("导入重奏（系统选文件）") {
-            if (!referenceConfirmed) {
-                AnalysisBus.failImport("请先确认固定练习谱。")
-            } else {
-                pendingSlot = "retake"
-                openWav.launch(arrayOf("audio/wav", "audio/x-wav", "audio/wave", "audio/*"))
-            }
-        }
-        ReviewAction("比较第一遍与重奏") { AnalysisBus.compareTakes() }
         ReviewAction("恢复舞台演示回放") { AnalysisBus.requestResumeDemo() }
 
         AnalysisBus.takeFirst?.let { take ->
@@ -258,28 +220,35 @@ fun CoachWindowContent() {
             }
         }
 
-        Spacer(Modifier.height(24.dp))
-        Text("内置合成示范（不是用户成果）", color = WindowTheme.Amber, fontSize = 18.sp)
-        Spacer(Modifier.height(6.dp))
-        Text(ReviewText.DEMO_DISCLAIMER, color = WindowTheme.Ink, fontSize = 12.sp)
-        ReviewAction("播放内置参考示范") { AnalysisBus.requestDemoPlay(PracticeFragments.Rendition.REFERENCE) }
-        ReviewAction("播放内置偏差示范") { AnalysisBus.requestDemoPlay(PracticeFragments.Rendition.FIRST_TAKE) }
-        ReviewAction("播放内置改善示范") { AnalysisBus.requestDemoPlay(PracticeFragments.Rendition.RETAKE) }
-        if (demoAlignment != null) {
-            Spacer(Modifier.height(8.dp))
-            Text("最近一次内置示范（仅预览）", color = WindowTheme.AmberDim, fontSize = 14.sp)
-            Text(ReviewText.coverageLine("示范", demoAlignment.coverage), color = WindowTheme.Ink, fontSize = 12.sp)
-            for (item in demoAlignment.items) {
-                Text(ReviewText.alignmentLine(item), color = WindowTheme.Ink, fontSize = 12.sp)
-                Spacer(Modifier.height(3.dp))
+        if (!practice) {
+            Spacer(Modifier.height(24.dp))
+            Text("内置合成示范（不是用户成果）", color = WindowTheme.Amber, fontSize = 18.sp)
+            Spacer(Modifier.height(6.dp))
+            Text(ReviewText.DEMO_DISCLAIMER, color = WindowTheme.Ink, fontSize = 12.sp)
+            ReviewAction("播放内置参考示范") { AnalysisBus.requestDemoPlay(PracticeFragments.Rendition.REFERENCE) }
+            ReviewAction("播放内置偏差示范") { AnalysisBus.requestDemoPlay(PracticeFragments.Rendition.FIRST_TAKE) }
+            ReviewAction("播放内置改善示范") { AnalysisBus.requestDemoPlay(PracticeFragments.Rendition.RETAKE) }
+            if (demoAlignment != null) {
+                Spacer(Modifier.height(8.dp))
+                Text("最近一次内置示范（仅预览）", color = WindowTheme.AmberDim, fontSize = 14.sp)
+                Text(ReviewText.coverageLine("示范", demoAlignment.coverage), color = WindowTheme.Ink, fontSize = 12.sp)
+                for (item in demoAlignment.items) {
+                    Text(ReviewText.alignmentLine(item), color = WindowTheme.Ink, fontSize = 12.sp)
+                    Spacer(Modifier.height(3.dp))
+                }
             }
         }
     }
 }
 
+/** 练习模式下把口径压成一行。完整口径在专业模式里仍然逐条列出。 */
+private const val PRACTICE_LIMITS_LINE =
+    "口径：只对照固定练习谱 practice-melody-v1（四拍 A4–C5–G4–E4，120 BPM）。只接受 PCM16 单声道 44.1 kHz WAV。" +
+        "慢滑音标成不够稳定；缺音与多音不可判定时不给确定数字。完整口径见专业模式。"
+
+/** 可点的动作行。 */
 @Composable
-private fun ReviewAction(label: String, onClick: () -> Unit) {
-    Text(
+private fun ReviewAction(label: String, onClick: () -> Unit) {    Text(
         label,
         color = WindowTheme.Amber,
         fontSize = 15.sp,
