@@ -57,6 +57,21 @@ public static class StageGeometry
     /// <summary>名牌浮在构件上方多少米。</summary>
     public const float TagGap = 0.28f;
 
+    // ── 贴地构件 ────────────────────────────────────────────
+    /// <summary>压边石顶面高度。</summary>
+    public const float SillTopY = 0.14f;
+    /// <summary>
+    /// 贴地的构件名。这些不是挡路体：没有碰撞体，也不该被名字判定当成墙。
+    /// 名字里一旦混进「墙、壁、门、柱」，瞄准会误判为被挡，声音也会被错误地闷掉。
+    /// </summary>
+    public static readonly string[] FlatNames =
+    {
+        "外平台", "压边石", "地面纵条", "地面横条", "接地暗斑", "基座"
+    };
+
+    /// <summary>遮挡体判定用的关键词，和 HouseBuilder.Occluded 保持一致。</summary>
+    public static readonly string[] OccluderKeys = { "墙", "壁", "门", "柱" };
+
     /// <summary>四个构件的期望站位。</summary>
     public static readonly Spot[] Spots =
     {
@@ -99,6 +114,15 @@ public static class StageGeometry
         if (t < 0f || t > 1f) return true;
         var x = Eye.x + (target.x - Eye.x) * t;
         return Mathf.Abs(x) <= DoorHalfWidth;
+    }
+
+    /// <summary>视线在门平面那个高度上的高度，用来确认不会被压边石挡。</summary>
+    public static float SightHeightAtDoor(Vector3 target)
+    {
+        var dz = target.z - Eye.z;
+        if (dz <= 0f) return Eye.y;
+        var t = (DoorZ - Eye.z) / dz;
+        return Eye.y + (target.y - Eye.y) * t;
     }
 
     /// <summary>说明面板在门洞视线锥内，不会被门框切掉。</summary>
@@ -146,8 +170,30 @@ public static class StageGeometry
                 return "「" + spot.Name + "」的名牌俯仰 " + Fmt(pitch) + " 度，在视锥外看不到名字";
         }
 
-        if (ApronNearZ > Eye.z) return "门前平台没有延伸到眼睛脚下，人会浮在黑里";
+        if (ApronNearZ > Eye.z) return "外平台没有延伸到眼睛脚下，人会浮在黑里";
         if (FloorNearZ <= Eye.z) return "地板没有延伸到眼睛位置，房间内部起点不对";
+
+        var lowest = float.MaxValue;
+        for (var i = 0; i < Spots.Length; i++)
+        {
+            var height = SightHeightAtDoor(Spots[i].Home);
+            if (height < lowest) lowest = height;
+        }
+        if (lowest <= SillTopY)
+            return "压边石挡视线：最低的一条视线在门平面只有 " + Fmt(lowest)
+                   + " 米，压边石顶面 " + Fmt(SillTopY) + " 米";
+
+        for (var i = 0; i < FlatNames.Length; i++)
+        {
+            var name = FlatNames[i];
+            for (var k = 0; k < OccluderKeys.Length; k++)
+            {
+                if (name.IndexOf(OccluderKeys[k], StringComparison.Ordinal) < 0) continue;
+                return "贴地构件「" + name + "」名字里带「" + OccluderKeys[k]
+                       + "」，会被当成挡路构件，瞄准会误判为被挡";
+            }
+        }
+
         return null;
     }
 

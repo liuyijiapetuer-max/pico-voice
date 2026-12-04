@@ -49,7 +49,15 @@ param(
 
     # 打出被测 APK 的代码 commit。留空则记录当前仓库 HEAD（对账文档提交后 HEAD 会再前移，
     # 所以跑稳定性时应显式传入打包用的那个 commit，不要把对账 commit 写成 APK 源 commit）。
-    [string]$SourceCommit
+    [string]$SourceCommit,
+
+    # 流式抓取应用日志时要收的 logcat tag。
+    # Unity 参赛面用 Debug.Log 输出，在 logcat 里的 tag 是 Unity（不是 SoundArchitecture），
+    # 所以跑 Unity 包时要显式加上 Unity:V，否则收不到应用自己的日志。
+    [string[]]$LogTags = @(
+        'SoundArchitecture:V', 'SoundField:V', 'FileDemoPlayer:V',
+        'AndroidRuntime:E', 'ActivityManager:I', 'SpatialPack:I'
+    )
 )
 
 $ErrorActionPreference = 'Stop'
@@ -126,8 +134,7 @@ $appLog = Join-Path $OutDirEarly "applog-$stamp.txt"
 Write-Host '[stability] 启动应用日志流式抓取'
 $logProc = Start-Process -FilePath $Adb -NoNewWindow -PassThru `
     -RedirectStandardOutput $appLog `
-    -ArgumentList @('-s', $target, 'logcat', '-v', 'time', '-s',
-        'SoundArchitecture:V', 'SoundField:V', 'FileDemoPlayer:V', 'AndroidRuntime:E', 'ActivityManager:I', 'SpatialPack:I')
+    -ArgumentList (@('-s', $target, 'logcat', '-v', 'time', '-s') + $LogTags)
 
 $runStart = Get-Date
 Write-Host "[stability] 启动应用（先停掉可能占着 Stage 的《曝光暗房》，切勿覆盖那个包）"

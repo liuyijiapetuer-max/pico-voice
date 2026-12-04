@@ -16,6 +16,20 @@ public static class HouseBuilder
 
     public static readonly Color Stone = new Color(0.42f, 0.48f, 0.56f);
     public static readonly Color StoneDark = new Color(0.16f, 0.19f, 0.26f);
+
+    /// <summary>墙面：比地面亮一档、比柱子暗一档。</summary>
+    public static readonly Color Wall = new Color(0.19f, 0.22f, 0.28f);
+    /// <summary>门框：暖铜色。全场唯一的暖色，专门做画面焦点。</summary>
+    public static readonly Color Frame = new Color(0.40f, 0.31f, 0.20f);
+    /// <summary>基座：房子下方那块深色底。</summary>
+    public static readonly Color Base = new Color(0.06f, 0.07f, 0.10f);
+    /// <summary>地面嵌条与门槛石。</summary>
+    public static readonly Color Inlay = new Color(0.26f, 0.30f, 0.36f);
+    /// <summary>门前平台。</summary>
+    public static readonly Color Apron = new Color(0.11f, 0.13f, 0.18f);
+    /// <summary>接地暗斑：假的接地阴影。</summary>
+    public static readonly Color Contact = new Color(0.08f, 0.09f, 0.12f);
+
     public static readonly Color[] VoiceColors =
     {
         new Color(0.45f, 0.78f, 1f),
@@ -31,6 +45,8 @@ public static class HouseBuilder
         RenderSettings.ambientLight = new Color(0.18f, 0.2f, 0.26f);
         RenderSettings.fog = false;
 
+        // 基座：房子和门前平台下方一整块深色底，房子读成悬在暗处的建筑模型，而不是半截房间。
+        Slab(room, "基座", new Vector3(0f, -0.16f, 1.4f), new Vector3(5.4f, 0.32f, 6.6f), Base, false);
         // 地板近边固定在 StageGeometry.FloorNearZ，门前平台接到那里。
         var floorDepth = 3.6f;
         var floorCenterZ = StageGeometry.FloorNearZ + floorDepth * 0.5f;
@@ -38,13 +54,22 @@ public static class HouseBuilder
         // 门前平台：玩家站在门槛外，脚下要有地，不然人是浮在黑里。
         var apronDepth = StageGeometry.FloorNearZ - StageGeometry.ApronNearZ;
         var apronCenterZ = (StageGeometry.FloorNearZ + StageGeometry.ApronNearZ) * 0.5f;
-        Slab(room, "门前平台", new Vector3(0f, 0f, apronCenterZ), new Vector3(5.2f, 0.08f, apronDepth), new Color(0.11f, 0.13f, 0.18f), false);
-        Slab(room, "后墙", new Vector3(0f, 1.45f, 4.35f), new Vector3(4.2f, 2.9f, 0.12f), new Color(0.22f, 0.26f, 0.34f), true);
-        Slab(room, "左壁", new Vector3(-2.05f, 1.45f, 2.8f), new Vector3(0.1f, 2.9f, 3.1f), new Color(0.2f, 0.24f, 0.31f), true);
-        Slab(room, "右壁", new Vector3(2.05f, 1.45f, 2.8f), new Vector3(0.1f, 2.9f, 3.1f), new Color(0.2f, 0.24f, 0.31f), true);
-        Slab(room, "门左框", new Vector3(-1.2f, 1.35f, StageGeometry.DoorZ), new Vector3(0.22f, 2.7f, 0.16f), new Color(0.28f, 0.32f, 0.4f), true);
-        Slab(room, "门右框", new Vector3(1.2f, 1.35f, StageGeometry.DoorZ), new Vector3(0.22f, 2.7f, 0.16f), new Color(0.28f, 0.32f, 0.4f), true);
-        Slab(room, "门楣", new Vector3(0f, 2.62f, StageGeometry.DoorZ), new Vector3(2.62f, 0.22f, 0.16f), new Color(0.28f, 0.32f, 0.4f), true);
+        Slab(room, "外平台", new Vector3(0f, 0f, apronCenterZ), new Vector3(5.2f, 0.08f, apronDepth), Apron, false);
+        // 地面嵌条：三纵三横。地面有了尺度，房子看起来像一张画出来的图纸。
+        // 厚度 1 厘米，顶面刚好压在地板面上：滑动的地板件从上面过，不会穿模。
+        for (var i = -1; i <= 1; i++)
+        {
+            Slab(room, "地面纵条" + i, new Vector3(i * 1.1f, 0.045f, floorCenterZ), new Vector3(0.06f, 0.01f, 3.4f), Inlay, false);
+            Slab(room, "地面横条" + i, new Vector3(0f, 0.045f, floorCenterZ + i * 1.1f), new Vector3(4.2f, 0.01f, 0.06f), Inlay, false);
+        }
+        // 压边石：门口一道压边，给第一帧一条前景线。名字里不能带「门」，否则会被当成挡路构件。
+        Slab(room, "压边石", new Vector3(0f, 0.09f, 0.92f), new Vector3(2.3f, 0.1f, 0.3f), Inlay, false);
+        Slab(room, "后墙", new Vector3(0f, 1.45f, 4.35f), new Vector3(4.2f, 2.9f, 0.12f), Wall, true);
+        Slab(room, "左壁", new Vector3(-2.05f, 1.45f, 2.8f), new Vector3(0.1f, 2.9f, 3.1f), Wall, true);
+        Slab(room, "右壁", new Vector3(2.05f, 1.45f, 2.8f), new Vector3(0.1f, 2.9f, 3.1f), Wall, true);
+        Slab(room, "门左框", new Vector3(-1.2f, 1.35f, StageGeometry.DoorZ), new Vector3(0.22f, 2.7f, 0.16f), Frame, true);
+        Slab(room, "门右框", new Vector3(1.2f, 1.35f, StageGeometry.DoorZ), new Vector3(0.22f, 2.7f, 0.16f), Frame, true);
+        Slab(room, "门楣", new Vector3(0f, 2.62f, StageGeometry.DoorZ), new Vector3(2.62f, 0.22f, 0.16f), Frame, true);
         Slab(room, "墙下层", new Vector3(-1.55f, 0.72f, 3.15f), new Vector3(0.18f, 0.42f, 1.5f), Stone, true);
         Slab(room, "墙上层", new Vector3(-1.55f, 2.05f, 3.15f), new Vector3(0.18f, 0.42f, 1.5f), Stone, true);
         for (var i = 0; i < 4; i++)
@@ -52,6 +77,8 @@ public static class HouseBuilder
             if (i == 1) continue;
             var x = -0.35f + i * 0.7f;
             Slab(room, "静柱" + i, new Vector3(x, 0.95f, 3.75f), new Vector3(0.16f, 1.9f, 0.16f), Stone, true);
+            // 接地暗斑：假的接地阴影，柱子才不像浮在空中。
+            Slab(room, "接地暗斑" + i, new Vector3(x, 0.045f, 3.75f), new Vector3(0.5f, 0.01f, 0.5f), Contact, false);
         }
 
         var sunGo = new GameObject("主光");

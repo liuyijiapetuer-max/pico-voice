@@ -110,6 +110,12 @@ Shader "SoundRoom/Surface"
                 half ground = saturate(height * 0.55 + 0.35);
                 lit *= lerp(1.0h - _GroundTint, 1.0h, ground);
 
+                // 亮色自发光：四个声部的颜色最大分量都是 1，石头、墙、地都低于 0.6。
+                // 于是「会响的那几块自带光」，合龙时四块一起亮；建筑本身不发光。
+                // 放在空气透视之前，远处声部的光才会跟着一起褪。
+                half maxc = max(base.r, max(base.g, base.b));
+                lit += base * (pow(saturate(maxc), 8.0) * 0.9);
+
                 // 空气透视：远处的面向背景色褪进去，纵深立刻出来。
                 half dist = distance(_WorldSpaceCameraPos, i.positionWS);
                 half depthT = saturate((dist - _DepthNear) / max(0.001, _DepthFar - _DepthNear));
